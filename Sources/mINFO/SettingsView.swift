@@ -1,0 +1,158 @@
+import SwiftUI
+import AppKit
+import mINFOCore
+
+@MainActor
+final class SettingsWindowController {
+    static let shared = SettingsWindowController()
+    private var window: NSWindow?
+
+    func show() {
+        if let w = window {
+            centerOnMainWindow(w)
+            w.makeKeyAndOrderFront(nil)
+            return
+        }
+        let view = SettingsView(state: AppState.shared, updater: Updater.shared)
+        let host = NSHostingController(rootView: view)
+        let w = NSWindow(contentViewController: host)
+        w.title = L.t("set.title")
+        w.styleMask = [.titled, .closable]
+        w.backgroundColor = Theme.bgNS
+        w.titlebarAppearsTransparent = true
+        w.isReleasedWhenClosed = false
+        w.setContentSize(NSSize(width: 620, height: 530))
+        centerOnMainWindow(w)
+        w.makeKeyAndOrderFront(nil)
+        self.window = w
+    }
+}
+
+struct SettingsView: View {
+    @ObservedObject var state: AppState
+    @ObservedObject var updater: Updater
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 16) {
+            SettingsGroup(title: L.t("set.sec.appearance")) {
+                SettingsRow(title: L.t("set.theme"), subtitle: L.t("set.theme_sub")) {
+                    SegmentedCapsule(
+                        items: AppThemePreference.allCases.map { ($0, $0.label) },
+                        selection: $state.themePreference
+                    )
+                }
+                Divider().overlay(Theme.sep)
+                SettingsRow(title: L.t("set.default_view"), subtitle: nil) {
+                    SegmentedCapsule(
+                        items: InspectorViewMode.allCases.map { ($0, $0.label) },
+                        selection: $state.viewMode
+                    )
+                }
+            }
+
+            SettingsGroup(title: L.t("set.sec.analysis")) {
+                SettingsRow(title: L.t("set.vfr_warn"), subtitle: L.t("set.vfr_warn_sub")) {
+                    Toggle("", isOn: $state.flagVFR)
+                        .labelsHidden()
+                        .toggleStyle(.switch)
+                        .tint(Theme.pastelAud)
+                }
+                Divider().overlay(Theme.sep)
+                SettingsRow(title: L.t("set.binary_units"), subtitle: L.t("set.binary_units_sub")) {
+                    Toggle("", isOn: $state.useBinaryUnits)
+                        .labelsHidden()
+                        .toggleStyle(.switch)
+                        .tint(Theme.pastelAud)
+                }
+            }
+
+            SettingsGroup(title: L.t("set.sec.finder")) {
+                SettingsRow(title: L.t("set.finder_menu"), subtitle: L.t("set.finder_menu_sub")) {
+                    ToolbarFlatButton(title: L.t("btn.open_ext_settings")) {
+                        if let url = URL(string: "x-apple.systempreferences:com.apple.ExtensionsPreferences") {
+                            NSWorkspace.shared.open(url)
+                        }
+                    }
+                }
+            }
+
+            SettingsGroup(title: L.t("set.sec.updates")) {
+                SettingsRow(title: L.t("upd.auto"), subtitle: L.t("upd.auto_sub")) {
+                    Toggle("", isOn: $updater.autoUpdate)
+                        .labelsHidden()
+                        .toggleStyle(.switch)
+                        .tint(Theme.pastelAud)
+                }
+                Divider().overlay(Theme.sep)
+                SettingsRow(title: "Version \(updater.currentVersion)", subtitle: updateStatusText) {
+                    if case .available = updater.state {
+                        ToolbarFlatButton(title: L.t("upd.install"), isPrimary: true) {
+                            Task { await updater.install() }
+                        }
+                    } else {
+                        ToolbarFlatButton(title: L.t("upd.check")) {
+                            Task { await updater.check() }
+                        }
+                    }
+                }
+            }
+        }
+        .padding(20)
+        .frame(width: 620)
+        .background(Theme.bg)
+    }
+
+    private var updateStatusText: String? {
+        switch updater.state {
+        case .idle: return nil
+        case .checking: return L.t("upd.checking")
+        case .upToDate: return L.t("upd.uptodate")
+        case .available(let v): return L.f("upd.available", v)
+        case .downloading: return L.t("upd.downloading")
+        case .failed(let msg): return msg
+        }
+    }
+}
+
+private struct SettingsGroup<Content: View>: View {
+    let title: String
+    @ViewBuilder let content: () -> Content
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 6) {
+            Text(title)
+                .font(.system(size: 12, weight: .semibold))
+                .foregroundColor(Theme.textMuted)
+                .padding(.leading, 8)
+            VStack(spacing: 0) {
+                content()
+            }
+            .flatRoundCard(radius: Theme.rPanel, fill: Theme.sideBg)
+        }
+    }
+}
+
+private struct SettingsRow<Control: View>: View {
+    let title: String
+    let subtitle: String?
+    @ViewBuilder let control: () -> Control
+
+    var body: some View {
+        HStack(spacing: 14) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(title)
+                    .font(.system(size: 13))
+                    .foregroundColor(Theme.textStrong)
+                if let subtitle, !subtitle.isEmpty {
+                    Text(subtitle)
+                        .font(.system(size: 11.5))
+                        .foregroundColor(Theme.textMuted)
+                }
+            }
+            Spacer(minLength: 10)
+            control()
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+    }
+}

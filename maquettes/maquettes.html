@@ -1,0 +1,903 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>mINFO — Maquettes comparatives (3 designs Socle)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--rr:14}
+body{
+  font:13px/1.45 -apple-system,"SF Pro Text",system-ui,sans-serif;
+  background:#0b0b0d;color:#f5f5f7;
+  -webkit-font-smoothing:antialiased;
+  font-variant-numeric:tabular-nums;
+}
+.mono{font-family:"SF Mono",ui-monospace,Menlo,monospace}
+
+/* Radios cachés (pilotage 100 % CSS sans dépendance JS) */
+.sr-radio{position:absolute;opacity:0;pointer-events:none;width:0;height:0}
+
+/* ---------- Barre de pilotage des maquettes (hors appli) ---------- */
+.page-top{padding:16px 24px 6px;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.page-top h1{font-size:19px;font-weight:700;letter-spacing:-.01em}
+.page-top .sub{color:#98989f;font-size:12.5px}
+
+.tabs{display:flex;gap:6px;padding:8px 24px;flex-wrap:wrap}
+.tabs label{
+  background:#232327;color:#f5f5f7;border:1px solid #303035;
+  padding:7px 15px;border-radius:999px;font:inherit;font-weight:500;
+  cursor:pointer;user-select:none;transition:background .12s,color .12s;
+}
+.tabs label:hover{background:#2c2c31}
+
+.tools{
+  display:flex;align-items:center;gap:12px;
+  padding:4px 24px 10px;color:#98989f;flex-wrap:wrap;
+}
+.tools .seg{
+  display:inline-flex;background:#232327;border:1px solid #303035;
+  border-radius:999px;padding:2px;
+}
+.tools .seg label{
+  color:#98989f;font-size:12px;font-weight:500;
+  padding:4px 12px;border-radius:999px;cursor:pointer;user-select:none;
+}
+.tools input[type=range]{width:160px;accent-color:#30b0c7}
+.tools output{color:#f5f5f7;font-weight:600;min-width:26px}
+.rad-group{display:none;align-items:center;gap:10px;flex-wrap:wrap}
+
+.legend-wrap{padding:0 24px 12px;max-width:1140px;font-size:12.5px;color:#98989f}
+.legend-item{display:none}
+
+/* États actifs des contrôles en CSS pur */
+#d-round:checked ~ .tabs label[for="d-round"],
+#d-socle:checked ~ .tabs label[for="d-socle"],
+#d-mat:checked ~ .tabs label[for="d-mat"]{
+  background:#30b0c7;border-color:#30b0c7;color:#0b0b0d;font-weight:600;
+}
+#d-round:checked ~ .tools .rad-group{display:inline-flex}
+#d-round:checked ~ .legend-wrap .leg-round,
+#d-socle:checked ~ .legend-wrap .leg-socle,
+#d-mat:checked ~ .legend-wrap .leg-mat{display:block}
+
+#th-sombre:checked ~ .tools label[for="th-sombre"],
+#th-clair:checked ~ .tools label[for="th-clair"],
+#r-0:checked ~ .tools label[for="r-0"],
+#r-8:checked ~ .tools label[for="r-8"],
+#r-14:checked ~ .tools label[for="r-14"],
+#r-22:checked ~ .tools label[for="r-22"]{
+  background:#35353a;color:#f5f5f7;font-weight:600;
+}
+
+/* Presets d'arrondi en CSS pur */
+#r-0:checked ~ .stage .win{--rr:0}
+#r-8:checked ~ .stage .win{--rr:8}
+#r-14:checked ~ .stage .win{--rr:14}
+#r-22:checked ~ .stage .win{--rr:22}
+
+/* ---------- Scène responsive ---------- */
+.stage{padding:0 24px 36px;overflow-x:auto}
+
+/* ---------- Fenêtre macOS commune ---------- */
+.win{
+  width:100%;max-width:1140px;min-height:680px;
+  display:grid;
+  grid-template-columns:284px minmax(0,1fr);
+  grid-template-rows:52px minmax(0,1fr);
+  gap:var(--gap-shell);
+  padding:var(--pad-shell);
+  overflow:hidden;position:relative;
+  background:var(--bg);color:var(--text);
+  border-radius:var(--rw);
+  box-shadow:var(--win-shadow);
+  font-size:var(--fs);
+  transition:background .15s,color .15s;
+}
+
+/* Traffic lights */
+.lights{display:flex;gap:8px;align-items:center;flex:none}
+.lights i{width:12px;height:12px;border-radius:50%;display:block}
+.lights i:nth-child(1){background:#ff5f57}
+.lights i:nth-child(2){background:#febc2e}
+.lights i:nth-child(3){background:#28c840}
+
+.brand{font-weight:700;font-size:15px;letter-spacing:.01em;color:var(--text-strong);white-space:nowrap}
+.brand b{color:var(--brand);font-weight:800}
+
+/* Barre supérieure */
+.bar{
+  grid-column:1/3;
+  display:flex;align-items:center;gap:12px;
+  padding:0 14px;
+  background:var(--bar-bg);
+  border-bottom:var(--bar-bd);
+  min-width:0;
+}
+.bar-left{display:flex;align-items:center;gap:14px;width:270px;flex:none}
+.bar-right{flex:1;display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:nowrap}
+
+/* Sélecteur Essentiel / Complet / Brut (CSS pur) */
+.seg-view{
+  display:inline-flex;align-items:center;
+  background:var(--seg-bg);
+  border-radius:var(--r-seg);
+  padding:3px;gap:2px;
+  border:var(--seg-bd);
+  flex:none;
+}
+.seg-view label{
+  color:var(--text-muted);font-size:12px;font-weight:500;
+  padding:4px 11px;border-radius:var(--r-seg-btn);
+  cursor:pointer;user-select:none;white-space:nowrap;
+  transition:background .12s,color .12s;
+}
+.seg-view label:hover{color:var(--text)}
+
+#v-essentiel:checked ~ .stage .seg-view label[for="v-essentiel"],
+#v-complet:checked ~ .stage .seg-view label[for="v-complet"],
+#v-brut:checked ~ .stage .seg-view label[for="v-brut"]{
+  background:var(--seg-on-bg);color:var(--seg-on-fg);font-weight:600;
+}
+
+/* Visibilité des modes Essentiel / Complet / Brut en CSS pur */
+.kv-extra{display:none}
+#v-complet:checked ~ .stage .kv-extra{display:flex}
+#v-brut:checked ~ .stage .grid{display:none}
+#v-brut:checked ~ .stage .raw-box{display:block}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  height:30px;padding:0 11px;
+  background:var(--ctl);color:var(--text);
+  border:var(--ctl-bd);border-radius:var(--r-btn);
+  font:inherit;font-size:12px;font-weight:500;
+  cursor:pointer;white-space:nowrap;flex:none;
+  transition:background .12s;
+}
+.btn:hover{background:var(--ctl-hover)}
+.btn.action{background:var(--action);color:var(--on-action);border-color:transparent;font-weight:600}
+.spacer{flex:1;min-width:4px}
+
+/* Panneau latéral */
+.side{
+  display:flex;flex-direction:column;gap:10px;
+  padding:12px;
+  background:var(--side-bg);
+  border:var(--side-bd);
+  border-right:var(--side-bd-r);
+  border-radius:var(--r-panel);
+  overflow:hidden;min-width:0;
+}
+.search{
+  display:flex;align-items:center;gap:8px;
+  height:32px;padding:0 10px;
+  background:var(--field-bg);
+  border-radius:var(--r-field);
+  color:var(--text-muted);font-size:12px;
+}
+.search input{
+  border:0;background:none;color:var(--text);font:inherit;outline:none;width:100%;min-width:0;
+}
+.search input::placeholder{color:var(--text-muted)}
+
+.sec-h{
+  font-size:11px;font-weight:600;letter-spacing:.04em;
+  text-transform:uppercase;color:var(--text-muted);
+  padding:2px 6px;display:flex;justify-content:space-between;align-items:center;
+}
+
+.files{display:flex;flex-direction:column;gap:3px;flex:1;overflow-y:auto;min-width:0}
+.file-row{
+  display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:9px;align-items:center;
+  padding:7px 8px;border-radius:var(--r-row);
+  cursor:pointer;transition:background .12s;
+  min-width:0;
+}
+.file-row:hover{background:var(--row-hover)}
+.file-row.on{background:var(--row-sel)}
+.file-ico{
+  width:28px;height:28px;border-radius:var(--r-ico);
+  display:grid;place-items:center;
+  font-size:10px;font-weight:700;letter-spacing:.02em;
+  background:var(--ico-bg);color:var(--ico-fg);
+  flex:none;
+}
+.file-meta{min-width:0}
+.file-name{
+  font-size:12.5px;font-weight:500;color:var(--text-strong);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.file-sub{
+  font-size:11px;color:var(--text-muted);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  margin-top:1px;
+}
+.pill-mini{
+  font-size:10px;font-weight:600;padding:2px 6px;
+  border-radius:var(--r-pill);background:var(--ctl);color:var(--text-muted);
+  white-space:nowrap;
+}
+.pill-mini.warn{background:var(--warn-soft);color:var(--warn)}
+
+.drop-foot{
+  margin-top:auto;padding-top:10px;border-top:1px solid var(--sep);
+  display:flex;flex-direction:column;gap:8px;
+}
+.drop-hint{
+  border:1px dashed var(--sep-strong);
+  border-radius:var(--r-card);
+  padding:9px;text-align:center;
+  font-size:11.5px;color:var(--text-muted);
+}
+.btn-full{width:100%;height:34px}
+
+/* Zone principale */
+.main{
+  display:flex;flex-direction:column;gap:12px;
+  padding:16px 18px 12px;
+  background:var(--main-bg);
+  border:var(--main-bd);
+  border-radius:var(--r-panel);
+  overflow:hidden;min-width:0;
+}
+
+/* En-tête du fichier sélectionné */
+.hero{
+  background:var(--card-bg);
+  border:var(--card-bd);
+  border-radius:var(--r-card);
+  padding:14px 16px;
+  display:flex;flex-direction:column;gap:10px;
+}
+.hero-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.hero-title{
+  font-size:16px;font-weight:700;color:var(--text-strong);
+  letter-spacing:-.01em;line-height:1.25;word-break:break-word;
+}
+.hero-path{
+  font-size:11.5px;color:var(--acc-text);margin-top:2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;
+}
+.status-badge{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:11.5px;font-weight:600;
+  padding:4px 10px;border-radius:var(--r-pill);
+  white-space:nowrap;flex:none;
+}
+.status-badge.ok{background:var(--ok-soft);color:var(--ok)}
+.status-badge.warn{background:var(--warn-soft);color:var(--warn)}
+
+.specs-strip{display:flex;flex-wrap:wrap;gap:6px}
+.spec-chip{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:4px 10px;border-radius:var(--r-pill);
+  background:var(--ctl);font-size:12px;color:var(--text);
+}
+.spec-chip span{color:var(--text-muted);font-size:11px}
+.spec-chip b{font-weight:600;color:var(--text-strong)}
+
+/* Grille des pistes (2 colonnes équilibrées) */
+.grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;
+  flex:1;min-height:0;overflow-y:auto;align-content:start;
+}
+.card{
+  background:var(--card-bg);
+  border:var(--card-bd);
+  border-radius:var(--r-card);
+  padding:14px 16px;
+  display:flex;flex-direction:column;gap:8px;
+  min-width:0;
+}
+.card-head{
+  display:flex;align-items:center;gap:10px;
+  padding-bottom:8px;border-bottom:1px solid var(--sep);
+}
+.stream-ico{
+  width:26px;height:26px;border-radius:var(--r-ico);
+  display:grid;place-items:center;
+  font-size:12px;font-weight:700;flex:none;
+  background:var(--ico-bg);color:var(--ico-fg);
+}
+.card-title{font-size:13px;font-weight:650;color:var(--text-strong)}
+.card-sub{font-size:11px;color:var(--text-muted);margin-left:auto;white-space:nowrap}
+
+.kv-list{display:flex;flex-direction:column;gap:5px}
+.kv{
+  display:flex;justify-content:space-between;align-items:baseline;gap:10px;
+  font-size:12.5px;
+}
+.kv .k{color:var(--text-muted);flex:none}
+.kv .v{color:var(--text-strong);font-weight:500;text-align:right;min-width:0}
+.kv .v.hi{color:var(--acc-text);font-weight:600}
+.kv .v.warn{color:var(--warn);font-weight:600}
+
+/* Vue Brut */
+.raw-box{
+  display:none;flex:1;min-height:0;overflow:auto;
+  background:var(--raw-bg);border:var(--card-bd);
+  border-radius:var(--r-card);padding:14px 16px;
+  font-size:11.5px;line-height:1.55;color:var(--text);
+  white-space:pre;
+}
+
+/* Pied de fenêtre */
+.foot{
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  padding-top:8px;border-top:1px solid var(--sep);
+  font-size:11.5px;color:var(--text-muted);
+}
+
+/* =====================================================================
+   DESIGN 1 : SOCLE STANDARD (sombre commun + clair sable, plat, dense)
+   ===================================================================== */
+#d-socle:checked ~ .stage .win{
+  --rw:8px;--r-panel:0px;--r-card:4px;--r-btn:4px;--r-field:0px;
+  --r-row:4px;--r-ico:4px;--r-pill:4px;--r-seg:4px;--r-seg-btn:3px;
+  --gap-shell:0px;--pad-shell:0px;--fs:12.5px;
+  --win-shadow:0 20px 50px rgba(0,0,0,.45);
+}
+#d-socle:checked ~ #th-sombre:checked ~ .stage .win{
+  --bg:#131316;--bar-bg:#232327;--side-bg:#1c1c1f;--main-bg:#131316;
+  --card-bg:#1c1c1f;--raw-bg:#0c0c0e;--field-bg:#0c0c0e;
+  --ctl:#2c2c31;--ctl-hover:#38383e;--ctl-bd:0;
+  --row-hover:#2c2c31;--row-sel:#35353a;
+  --sep:#303035;--sep-strong:#404046;
+  --bar-bd:1px solid #303035;--side-bd:0;--side-bd-r:1px solid #303035;
+  --main-bd:0;--card-bd:1px solid #303035;
+  --seg-bg:#0c0c0e;--seg-bd:1px solid #303035;--seg-on-bg:#0369a1;--seg-on-fg:#ffffff;
+  --text:#f5f5f7;--text-strong:#ffffff;--text-muted:#98989f;
+  --acc:#0369a1;--on-acc:#ffffff;--acc-text:#409cff;
+  --action:#fbbf24;--on-action:#1a1a1a;
+  --brand:#30b0c7;
+  --ok:#30d158;--ok-soft:#14391f;--warn:#ff9f0a;--warn-soft:#3f2a0c;
+  --ico-bg:#2c2c31;--ico-fg:#409cff;
+}
+#d-socle:checked ~ #th-clair:checked ~ .stage .win{
+  --bg:#ece3d0;--bar-bg:#f7f1e3;--side-bg:#f7f1e3;--main-bg:#ece3d0;
+  --card-bg:#f7f1e3;--raw-bg:#e6dcc4;--field-bg:#e6dcc4;
+  --ctl:#e1d6bd;--ctl-hover:#d8cbae;--ctl-bd:0;
+  --row-hover:#e6dbc0;--row-sel:#dbcdae;
+  --sep:#d6c9ab;--sep-strong:#c0b08c;
+  --bar-bd:1px solid #d6c9ab;--side-bd:0;--side-bd-r:1px solid #d6c9ab;
+  --main-bd:0;--card-bd:1px solid #d6c9ab;
+  --seg-bg:#e6dcc4;--seg-bd:1px solid #d6c9ab;--seg-on-bg:#0369a1;--seg-on-fg:#ffffff;
+  --text:#2b2619;--text-strong:#1c180e;--text-muted:#5c533d;
+  --acc:#0369a1;--on-acc:#ffffff;--acc-text:#035a87;
+  --action:#fbbf24;--on-action:#1a1a1a;
+  --brand:#0c7c92;
+  --ok:#276038;--ok-soft:#d9e6c9;--warn:#764b06;--warn-soft:#f3e0b4;
+  --ico-bg:#e1d6bd;--ico-fg:#035a87;
+}
+
+/* =====================================================================
+   DESIGN 2 : FLAT MAT DESIGN (surfaces mates posées, filets 0.5px)
+   ===================================================================== */
+#d-mat:checked ~ .stage .win{
+  --rw:14px;--r-panel:12px;--r-card:11px;--r-btn:999px;--r-field:999px;
+  --r-row:9px;--r-ico:7px;--r-pill:999px;--r-seg:999px;--r-seg-btn:999px;
+  --gap-shell:8px;--pad-shell:8px;--fs:13px;
+  --win-shadow:0 20px 55px rgba(0,0,0,.42);
+}
+#d-mat:checked ~ .stage .bar{padding:0 10px;border-bottom:0;background:transparent}
+#d-mat:checked ~ #th-sombre:checked ~ .stage .win{
+  --bg:#131316;--bar-bg:transparent;--side-bg:#232327;--main-bg:#1c1c1f;
+  --card-bg:#232327;--raw-bg:#131316;--field-bg:rgba(255,255,255,.08);
+  --ctl:rgba(255,255,255,.08);--ctl-hover:rgba(255,255,255,.13);--ctl-bd:0.5px solid rgba(255,255,255,.09);
+  --row-hover:rgba(255,255,255,.07);--row-sel:rgba(255,255,255,.15);
+  --sep:rgba(255,255,255,.09);--sep-strong:rgba(255,255,255,.18);
+  --bar-bd:0;--side-bd:0.5px solid rgba(255,255,255,.09);--side-bd-r:0.5px solid rgba(255,255,255,.09);
+  --main-bd:0.5px solid rgba(255,255,255,.09);--card-bd:0.5px solid rgba(255,255,255,.09);
+  --seg-bg:#232327;--seg-bd:0.5px solid rgba(255,255,255,.09);--seg-on-bg:rgba(255,255,255,.15);--seg-on-fg:#f5f5f7;
+  --text:#f5f5f7;--text-strong:#ffffff;--text-muted:rgba(235,235,245,.62);
+  --acc:#0a84ff;--on-acc:#ffffff;--acc-text:#409cff;
+  --action:#0a84ff;--on-action:#ffffff;
+  --brand:#30b0c7;
+  --ok:#30d158;--ok-soft:rgba(48,209,88,.15);--warn:#ff9f0a;--warn-soft:rgba(255,159,10,.15);
+  --ico-bg:#2c2c31;--ico-fg:#f5f5f7;
+}
+#d-mat:checked ~ #th-clair:checked ~ .stage .win{
+  --bg:#ece3d0;--bar-bg:transparent;--side-bg:#f7f1e3;--main-bg:#f7f1e3;
+  --card-bg:#ece3d0;--raw-bg:#e6dcc4;--field-bg:rgba(43,38,25,.07);
+  --ctl:#e1d6bd;--ctl-hover:#d8cbae;--ctl-bd:0.5px solid rgba(43,38,25,.13);
+  --row-hover:rgba(43,38,25,.06);--row-sel:#dbcdae;
+  --sep:rgba(43,38,25,.13);--sep-strong:rgba(43,38,25,.24);
+  --bar-bd:0;--side-bd:0.5px solid rgba(43,38,25,.13);--side-bd-r:0.5px solid rgba(43,38,25,.13);
+  --main-bd:0.5px solid rgba(43,38,25,.13);--card-bd:0.5px solid rgba(43,38,25,.13);
+  --seg-bg:#f7f1e3;--seg-bd:0.5px solid rgba(43,38,25,.13);--seg-on-bg:#dbcdae;--seg-on-fg:#1c180e;
+  --text:#2b2619;--text-strong:#1c180e;--text-muted:#5c533d;
+  --acc:#007aff;--on-acc:#ffffff;--acc-text:#035a87;
+  --action:#007aff;--on-action:#ffffff;
+  --brand:#0c7c92;
+  --ok:#276038;--ok-soft:rgba(39,96,56,.14);--warn:#764b06;--warn-soft:rgba(118,75,6,.14);
+  --ico-bg:#e1d6bd;--ico-fg:#2b2619;
+}
+
+/* =====================================================================
+   DESIGN 3 : FLAT ROUND DESIGN (mat, arrondi réglable, pastilles colorées)
+   ===================================================================== */
+#d-round:checked ~ .stage .win{
+  --rw:calc(var(--rr)*1px + 4px);
+  --r-panel:calc(var(--rr)*1px);
+  --r-card:calc(var(--rr)*0.85px);
+  --r-btn:calc(var(--rr)*0.65px);
+  --r-field:999px;
+  --r-row:calc(var(--rr)*0.75px);
+  --r-ico:calc(var(--rr)*0.55px);
+  --r-pill:999px;--r-seg:999px;--r-seg-btn:999px;
+  --gap-shell:8px;--pad-shell:8px;--fs:13px;
+  --win-shadow:0 22px 60px rgba(0,0,0,.45);
+}
+#d-round:checked ~ .stage .bar{padding:0 10px;border-bottom:0;background:transparent}
+#d-round:checked ~ #th-sombre:checked ~ .stage .win{
+  --bg:#131316;--bar-bg:transparent;--side-bg:#232327;--main-bg:#1c1c1f;
+  --card-bg:#232327;--raw-bg:#0c0c0e;--field-bg:rgba(255,255,255,.08);
+  --ctl:rgba(255,255,255,.08);--ctl-hover:rgba(255,255,255,.14);--ctl-bd:0.5px solid rgba(255,255,255,.09);
+  --row-hover:rgba(255,255,255,.07);--row-sel:rgba(255,255,255,.15);
+  --sep:rgba(255,255,255,.09);--sep-strong:rgba(255,255,255,.18);
+  --bar-bd:0;--side-bd:0.5px solid rgba(255,255,255,.09);--side-bd-r:0.5px solid rgba(255,255,255,.09);
+  --main-bd:0.5px solid rgba(255,255,255,.09);--card-bd:0.5px solid rgba(255,255,255,.09);
+  --seg-bg:#232327;--seg-bd:0.5px solid rgba(255,255,255,.09);--seg-on-bg:#0a84ff;--seg-on-fg:#ffffff;
+  --text:#f5f5f7;--text-strong:#ffffff;--text-muted:#98989f;
+  --acc:#0a84ff;--on-acc:#ffffff;--acc-text:#409cff;
+  --action:#0a84ff;--on-action:#ffffff;
+  --brand:#30b0c7;
+  --ok:#30d158;--ok-soft:rgba(48,209,88,.16);--warn:#ff9f0a;--warn-soft:rgba(255,159,10,.16);
+  --ico-bg:#2c2c31;--ico-fg:#ffffff;
+}
+#d-round:checked ~ #th-clair:checked ~ .stage .win{
+  --bg:#ece3d0;--bar-bg:transparent;--side-bg:#f7f1e3;--main-bg:#f7f1e3;
+  --card-bg:#ece3d0;--raw-bg:#e6dcc4;--field-bg:rgba(43,38,25,.07);
+  --ctl:#e1d6bd;--ctl-hover:#d8cbae;--ctl-bd:0.5px solid rgba(43,38,25,.13);
+  --row-hover:rgba(43,38,25,.06);--row-sel:#dbcdae;
+  --sep:rgba(43,38,25,.13);--sep-strong:rgba(43,38,25,.24);
+  --bar-bd:0;--side-bd:0.5px solid rgba(43,38,25,.13);--side-bd-r:0.5px solid rgba(43,38,25,.13);
+  --main-bd:0.5px solid rgba(43,38,25,.13);--card-bd:0.5px solid rgba(43,38,25,.13);
+  --seg-bg:#f7f1e3;--seg-bd:0.5px solid rgba(43,38,25,.13);--seg-on-bg:#007aff;--seg-on-fg:#ffffff;
+  --text:#2b2619;--text-strong:#1c180e;--text-muted:#5c533d;
+  --acc:#007aff;--on-acc:#ffffff;--acc-text:#035a87;
+  --action:#007aff;--on-action:#ffffff;
+  --brand:#0c7c92;
+  --ok:#276038;--ok-soft:rgba(39,96,56,.15);--warn:#764b06;--warn-soft:rgba(118,75,6,.15);
+  --ico-bg:#e1d6bd;--ico-fg:#ffffff;
+}
+
+/* Pastilles colorées en Flat Round */
+#d-round:checked ~ .stage .ico-vid{background:#30b0c7;color:#ffffff}
+#d-round:checked ~ .stage .ico-aud{background:#30d158;color:#ffffff}
+#d-round:checked ~ .stage .ico-gen{background:#5e5ce6;color:#ffffff}
+#d-round:checked ~ .stage .ico-sub{background:#ff9f0a;color:#ffffff}
+#d-round:checked ~ .stage .ico-mkv{background:#bf5af2;color:#ffffff}
+
+/* Adaptation pour panneau intégré étroit */
+@media (max-width: 960px){
+  .win{grid-template-columns:230px minmax(0,1fr)}
+  .bar-left{width:216px}
+  .grid{grid-template-columns:1fr}
+  .btn-finder{display:none}
+}
+@media (max-width: 700px){
+  .win{grid-template-columns:1fr;grid-template-rows:auto auto 1fr;min-height:auto}
+  .bar{grid-column:1;flex-wrap:wrap;padding:10px 12px}
+  .bar-left{width:auto}
+}
+</style>
+</head>
+<body>
+
+<!-- Radios de contrôle (fonctionnent en CSS pur même sans JavaScript) -->
+<input class="sr-radio" type="radio" name="design" id="d-round" checked>
+<input class="sr-radio" type="radio" name="design" id="d-socle">
+<input class="sr-radio" type="radio" name="design" id="d-mat">
+
+<input class="sr-radio" type="radio" name="theme" id="th-sombre" checked>
+<input class="sr-radio" type="radio" name="theme" id="th-clair">
+
+<input class="sr-radio" type="radio" name="radius" id="r-0">
+<input class="sr-radio" type="radio" name="radius" id="r-8">
+<input class="sr-radio" type="radio" name="radius" id="r-14" checked>
+<input class="sr-radio" type="radio" name="radius" id="r-22">
+
+<input class="sr-radio" type="radio" name="view" id="v-essentiel" checked>
+<input class="sr-radio" type="radio" name="view" id="v-complet">
+<input class="sr-radio" type="radio" name="view" id="v-brut">
+
+<div class="page-top">
+  <h1><span style="color:#30b0c7">m</span>INFO — Maquettes comparatives</h1>
+  <span class="sub">Inspecteur média modernisé (alternative simplifiée à MediaInfo) · 3 designs de Socle</span>
+</div>
+
+<nav class="tabs">
+  <label for="d-round">Flat Round</label>
+  <label for="d-socle">Socle standard</label>
+  <label for="d-mat">Flat Mat</label>
+</nav>
+
+<div class="tools">
+  <span class="seg">
+    <label for="th-sombre">Sombre</label>
+    <label for="th-clair">Clair (sable)</label>
+  </span>
+  <span class="rad-group">
+    <label for="rr">Arrondis</label>
+    <input type="range" id="rr" min="0" max="26" value="14">
+    <output id="rrv">14</output>
+    <span class="seg">
+      <label for="r-0">Carré</label>
+      <label for="r-8">Doux</label>
+      <label for="r-14">Rond</label>
+      <label for="r-22">Très rond</label>
+    </span>
+  </span>
+</div>
+
+<div class="legend-wrap">
+  <div class="legend-item leg-round">Flat Round : surfaces mates, arrondis réglables, pastilles colorées par type de piste (vidéo cyan, audio vert, conteneur indigo, sous-titres orange). Sombre commun et clair sable.</div>
+  <div class="legend-item leg-socle">Socle standard : plat, dense, champs à angles droits, filets 1 px, un seul accent bleu et bouton principal ambre. Sombre commun et clair sable.</div>
+  <div class="legend-item leg-mat">Flat Mat : surfaces mates posées sur le fond de fenêtre, filets 0,5 px, capsules neutres, accent bleu système (style SOCiALS). Sombre commun et clair sable.</div>
+</div>
+
+<div class="stage">
+  <div class="win" id="win">
+    <!-- Barre supérieure -->
+    <div class="bar">
+      <div class="bar-left">
+        <div class="lights"><i></i><i></i><i></i></div>
+        <div class="brand"><b>m</b>INFO</div>
+      </div>
+      <div class="bar-right">
+        <div class="seg-view">
+          <label for="v-essentiel">Essentiel</label>
+          <label for="v-complet">Complet</label>
+          <label for="v-brut">Brut</label>
+        </div>
+        <div class="spacer"></div>
+        <button class="btn" id="btnCopy" type="button">Copier le résumé</button>
+        <button class="btn" type="button">Exporter ▾</button>
+        <button class="btn btn-finder" type="button">Afficher dans le Finder</button>
+      </div>
+    </div>
+
+    <!-- Panneau latéral : fichiers ouverts (rendus statiquement en HTML) -->
+    <aside class="side">
+      <div class="search">
+        <span>⌕</span>
+        <input type="text" id="filterInput" placeholder="Filtrer les fichiers…">
+      </div>
+      <div class="sec-h">
+        <span>Fichiers ouverts</span>
+        <span id="fileCount">5</span>
+      </div>
+      <div class="files" id="fileList">
+        <div class="file-row on" data-id="mov">
+          <div class="file-ico ico-vid">MOV</div>
+          <div class="file-meta">
+            <div class="file-name" title="Trailer_Rivebois_Master_4K.mov">Trailer_Rivebois_Master_4K.mov</div>
+            <div class="file-sub">4K · ProRes 422 HQ · 4,82 Go</div>
+          </div>
+        </div>
+        <div class="file-row" data-id="mp4">
+          <div class="file-ico ico-vid">MP4</div>
+          <div class="file-meta">
+            <div class="file-name" title="Interview_Studio_A_Cam1.mp4">Interview_Studio_A_Cam1.mp4</div>
+            <div class="file-sub">1080p · H.265 · 842 Mo</div>
+          </div>
+          <span class="pill-mini warn">VFR</span>
+        </div>
+        <div class="file-row" data-id="wav">
+          <div class="file-ico ico-aud">WAV</div>
+          <div class="file-meta">
+            <div class="file-name" title="VoixOff_Narrateur_FR_v3.wav">VoixOff_Narrateur_FR_v3.wav</div>
+            <div class="file-sub">PCM 24 bits · 48 kHz · 84 Mo</div>
+          </div>
+        </div>
+        <div class="file-row" data-id="mkv">
+          <div class="file-ico ico-mkv">MKV</div>
+          <div class="file-meta">
+            <div class="file-name" title="Export_YouTube_HDR10.mkv">Export_YouTube_HDR10.mkv</div>
+            <div class="file-sub">4K HDR10 · AV1 · 612 Mo</div>
+          </div>
+          <span class="pill-mini">HDR</span>
+        </div>
+        <div class="file-row" data-id="flac">
+          <div class="file-ico ico-aud">FLAC</div>
+          <div class="file-meta">
+            <div class="file-name" title="Podcast_Episode14_Mix.flac">Podcast_Episode14_Mix.flac</div>
+            <div class="file-sub">FLAC · Stéréo · 48 kHz · 148 Mo</div>
+          </div>
+        </div>
+      </div>
+      <div class="drop-foot">
+        <div class="drop-hint">Glissez-déposez des fichiers vidéo, audio ou image ici</div>
+        <button class="btn action btn-full" type="button">Ouvrir des fichiers…</button>
+      </div>
+    </aside>
+
+    <!-- Zone principale : fiche technique (rendue statiquement en HTML) -->
+    <main class="main">
+      <section class="hero" id="hero">
+        <div class="hero-top">
+          <div style="min-width:0;flex:1">
+            <div class="hero-title">Trailer_Rivebois_Master_4K.mov</div>
+            <div class="hero-path mono" title="/Volumes/SSD Editing/RENDUS/Trailer_Rivebois_Master_4K.mov">/Volumes/SSD Editing/RENDUS/Trailer_Rivebois_Master_4K.mov</div>
+          </div>
+          <span class="status-badge ok">✓ Cadence constante · prêt pour diffusion</span>
+        </div>
+        <div class="specs-strip">
+          <span class="spec-chip"><span>Conteneur</span> <b>QuickTime MOV</b></span>
+          <span class="spec-chip"><span>Définition</span> <b>3840 × 2160</b></span>
+          <span class="spec-chip"><span>Cadence</span> <b>23,976 ips</b></span>
+          <span class="spec-chip"><span>Couleur</span> <b>10 bits · 4:2:2 · Rec.709</b></span>
+          <span class="spec-chip"><span>Durée</span> <b>02:14</b></span>
+          <span class="spec-chip"><span>Taille</span> <b>4,82 Go</b></span>
+        </div>
+      </section>
+
+      <section class="grid" id="grid">
+        <article class="card">
+          <div class="card-head">
+            <div class="stream-ico ico-vid">V</div>
+            <div class="card-title">Vidéo</div>
+            <div class="card-sub">Piste 1 · ProRes</div>
+          </div>
+          <div class="kv-list">
+            <div class="kv"><span class="k">Codec</span><span class="v hi">Apple ProRes 422 HQ (apch)</span></div>
+            <div class="kv"><span class="k">Définition</span><span class="v">3840 × 2160 (UHD 4K · 16:9)</span></div>
+            <div class="kv"><span class="k">Cadence</span><span class="v">23,976 ips (constant)</span></div>
+            <div class="kv"><span class="k">Débit</span><span class="v">706 Mb/s</span></div>
+            <div class="kv"><span class="k">Chrominance</span><span class="v">4:2:2 · 10 bits</span></div>
+            <div class="kv"><span class="k">Espace couleur</span><span class="v">BT.709 · TV (16–235)</span></div>
+            <div class="kv kv-extra"><span class="k">Profil</span><span class="v">422 HQ</span></div>
+            <div class="kv kv-extra"><span class="k">Matrice / Transfert</span><span class="v">BT.709 / BT.709</span></div>
+            <div class="kv kv-extra"><span class="k">Balayage</span><span class="v">Progressif</span></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div class="stream-ico ico-aud">A</div>
+            <div class="card-title">Audio</div>
+            <div class="card-sub">Piste 1 · Français</div>
+          </div>
+          <div class="kv-list">
+            <div class="kv"><span class="k">Codec</span><span class="v hi">PCM signé (Little Endian)</span></div>
+            <div class="kv"><span class="k">Canaux</span><span class="v">2 canaux (Stéréo · L R)</span></div>
+            <div class="kv"><span class="k">Échantillonnage</span><span class="v">48,0 kHz · 24 bits</span></div>
+            <div class="kv"><span class="k">Débit</span><span class="v">2 304 kb/s (constant)</span></div>
+            <div class="kv"><span class="k">Langue</span><span class="v">Français (défaut)</span></div>
+            <div class="kv kv-extra"><span class="k">Endianness</span><span class="v">Little</span></div>
+            <div class="kv kv-extra"><span class="k">Taille du flux</span><span class="v">36,9 Mo (0,7 %)</span></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div class="stream-ico ico-gen">G</div>
+            <div class="card-title">Général</div>
+            <div class="card-sub">Conteneur</div>
+          </div>
+          <div class="kv-list">
+            <div class="kv"><span class="k">Format</span><span class="v">QuickTime (.MOV)</span></div>
+            <div class="kv"><span class="k">Taille</span><span class="v">4,82 Go (5 176 420 864 o)</span></div>
+            <div class="kv"><span class="k">Durée</span><span class="v">2 min 14 s 380 ms</span></div>
+            <div class="kv"><span class="k">Débit global</span><span class="v">709 Mb/s</span></div>
+            <div class="kv"><span class="k">Logiciel</span><span class="v">DaVinci Resolve 19.1</span></div>
+            <div class="kv kv-extra"><span class="k">Encodé le</span><span class="v">2026-12-05 18:42 UTC</span></div>
+            <div class="kv kv-extra"><span class="k">Identifiant</span><span class="v">qt 0000.02 (qt)</span></div>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <div class="stream-ico ico-sub">T</div>
+            <div class="card-title">Sous-titres &amp; Timecode</div>
+            <div class="card-sub">2 pistes · 4 chapitres</div>
+          </div>
+          <div class="kv-list">
+            <div class="kv"><span class="k">Sous-titre 1</span><span class="v">Français · Timed Text (défaut)</span></div>
+            <div class="kv"><span class="k">Sous-titre 2</span><span class="v">Anglais · Timed Text</span></div>
+            <div class="kv"><span class="k">Chapitres</span><span class="v">4 marqueurs (00:00 → 02:14)</span></div>
+            <div class="kv"><span class="k">Timecode</span><span class="v">01:00:00:00 (23,976 NDF)</span></div>
+            <div class="kv kv-extra"><span class="k">Format texte</span><span class="v">tx3g</span></div>
+            <div class="kv kv-extra"><span class="k">Piste timecode</span><span class="v">tmcd (QuickTime TC)</span></div>
+          </div>
+        </article>
+      </section>
+
+      <pre class="raw-box mono" id="rawBox">Général
+Nom complet                              : /Volumes/SSD Editing/RENDUS/Trailer_Rivebois_Master_4K.mov
+Format                                   : MPEG-4 (QuickTime)
+Taille du fichier                        : 4,82 Gio
+Durée                                    : 2 min 14 s
+Débit global moyen                       : 709 Mb/s
+Application utilisée                     : DaVinci Resolve 19.1
+
+Vidéo
+ID                                       : 1
+Format                                   : ProRes (Version 0, 422 HQ)
+Identifiant du codec                     : apch
+Largeur × Hauteur                        : 3 840 × 2 160 pixels (16:9)
+Type d'images/s                          : Constant (23,976 ips)
+Espace de couleurs                       : YUV 4:2:2 · 10 bits
+Primaires / Transfert / Matrice          : BT.709 / BT.709 / BT.709
+Débit                                    : 706 Mb/s
+
+Audio
+ID                                       : 2
+Format                                   : PCM (Little / Signed)
+Canaux                                   : 2 canaux (L R)
+Échantillonnage                          : 48,0 kHz · 24 bits
+Débit                                    : 2 304 kb/s
+Langue                                   : Français</pre>
+
+      <footer class="foot">
+        <span id="footSummary">5 fichiers chargés · 1 piste vidéo · 1 piste audio · 2 sous-titres · 4 chapitres</span>
+        <span class="spacer"></span>
+        <span>Aucun fichier d'origine n'est modifié</span>
+      </footer>
+    </main>
+  </div>
+</div>
+
+<script>
+/* Amélioration progressive : curseur continu, sélection des autres fichiers, filtre et copie */
+const FILES = {
+  mov: {
+    name: 'Trailer_Rivebois_Master_4K.mov',
+    path: '/Volumes/SSD Editing/RENDUS/Trailer_Rivebois_Master_4K.mov',
+    status: { type: 'ok', text: '✓ Cadence constante · prêt pour diffusion' },
+    chips: [['Conteneur','QuickTime MOV'],['Définition','3840 × 2160'],['Cadence','23,976 ips'],['Couleur','10 bits · 4:2:2 · Rec.709'],['Durée','02:14'],['Taille','4,82 Go']],
+    footer: '5 fichiers chargés · 1 piste vidéo · 1 piste audio · 2 sous-titres · 4 chapitres',
+    cards: [
+      { title:'Vidéo', sub:'Piste 1 · ProRes', ico:'V', icoClass:'ico-vid',
+        rows:[['Codec','Apple ProRes 422 HQ (apch)','hi'],['Définition','3840 × 2160 (UHD 4K · 16:9)'],['Cadence','23,976 ips (constant)'],['Débit','706 Mb/s'],['Chrominance','4:2:2 · 10 bits'],['Espace couleur','BT.709 · TV (16–235)']],
+        extra:[['Profil','422 HQ'],['Matrice / Transfert','BT.709 / BT.709'],['Balayage','Progressif']] },
+      { title:'Audio', sub:'Piste 1 · Français', ico:'A', icoClass:'ico-aud',
+        rows:[['Codec','PCM signé (Little Endian)','hi'],['Canaux','2 canaux (Stéréo · L R)'],['Échantillonnage','48,0 kHz · 24 bits'],['Débit','2 304 kb/s (constant)'],['Langue','Français (défaut)']],
+        extra:[['Endianness','Little'],['Taille du flux','36,9 Mo (0,7 %)']] },
+      { title:'Général', sub:'Conteneur', ico:'G', icoClass:'ico-gen',
+        rows:[['Format','QuickTime (.MOV)'],['Taille','4,82 Go (5 176 420 864 o)'],['Durée','2 min 14 s 380 ms'],['Débit global','709 Mb/s'],['Logiciel','DaVinci Resolve 19.1']],
+        extra:[['Encodé le','2026-12-05 18:42 UTC'],['Identifiant','qt 0000.02 (qt)']] },
+      { title:'Sous-titres & Timecode', sub:'2 pistes · 4 chapitres', ico:'T', icoClass:'ico-sub',
+        rows:[['Sous-titre 1','Français · Timed Text (défaut)'],['Sous-titre 2','Anglais · Timed Text'],['Chapitres','4 marqueurs (00:00 → 02:14)'],['Timecode','01:00:00:00 (23,976 NDF)']],
+        extra:[['Format texte','tx3g'],['Piste timecode','tmcd (QuickTime TC)']] }
+    ],
+    raw: document.getElementById('rawBox').textContent
+  },
+  mp4: {
+    name: 'Interview_Studio_A_Cam1.mp4',
+    path: '/Volumes/SSD Editing/RUSHS/Interview_Studio_A_Cam1.mp4',
+    status: { type: 'warn', text: '⚠ Cadence variable (VFR) détectée : 24,1 → 30,0 ips' },
+    chips: [['Conteneur','MPEG-4'],['Définition','1920 × 1080'],['Cadence','29,82 ips (VFR)'],['Couleur','8 bits · 4:2:0 · Rec.709'],['Durée','14:22'],['Taille','842 Mo']],
+    footer: '5 fichiers chargés · 1 piste vidéo · 1 piste audio · 0 sous-titre',
+    cards: [
+      { title:'Vidéo', sub:'Piste 1 · HEVC', ico:'V', icoClass:'ico-vid',
+        rows:[['Codec','HEVC / H.265 (hvc1)','hi'],['Définition','1920 × 1080 (Full HD · 16:9)'],['Cadence','Variable (24,1 à 30,0 ips)','warn'],['Débit','7,85 Mb/s'],['Chrominance','4:2:0 · 8 bits']],
+        extra:[['Profil','Main@L4@Main'],['GOP','Ouvert']] },
+      { title:'Audio', sub:'Piste 1 · AAC', ico:'A', icoClass:'ico-aud',
+        rows:[['Codec','AAC LC','hi'],['Canaux','2 canaux (Stéréo)'],['Échantillonnage','48,0 kHz'],['Débit','192 kb/s']],
+        extra:[['Mode','Variable (VBR)']] },
+      { title:'Général', sub:'Conteneur', ico:'G', icoClass:'ico-gen',
+        rows:[['Format','MPEG-4 (.MP4)'],['Taille','842 Mo'],['Durée','14 min 22 s'],['Source','iPhone 16 Pro']],
+        extra:[['Profil','Base Media / Version 2']] }
+    ],
+    raw: 'Général\nNom complet : /Volumes/SSD Editing/RUSHS/Interview_Studio_A_Cam1.mp4\nFormat      : MPEG-4 · 842 Mio · 14 min 22 s\n\nVidéo\nFormat      : HEVC (hvc1) · 1920 × 1080\nCadence     : Variable (24,100 min / 30,000 max ips)'
+  },
+  wav: {
+    name: 'VoixOff_Narrateur_FR_v3.wav',
+    path: '/Volumes/SSD Editing/AUDIO/VoixOff_Narrateur_FR_v3.wav',
+    status: { type: 'ok', text: '✓ Audio sans perte · conforme broadcast' },
+    chips: [['Conteneur','WAVE (RIFF)'],['Codec','PCM 24 bits'],['Fréquence','48,0 kHz'],['Canaux','Mono'],['Durée','10:08'],['Taille','84,0 Mo']],
+    footer: '5 fichiers chargés · 0 piste vidéo · 1 piste audio',
+    cards: [
+      { title:'Audio', sub:'Piste 1 · PCM', ico:'A', icoClass:'ico-aud',
+        rows:[['Codec','PCM signé (non compressé)','hi'],['Canaux','1 canal (Mono)'],['Échantillonnage','48,0 kHz · 24 bits'],['Débit','1 152 kb/s']],
+        extra:[['Format ID','0x0001']] },
+      { title:'Général', sub:'Conteneur', ico:'G', icoClass:'ico-gen',
+        rows:[['Format','WAVE (.WAV)'],['Taille','84,0 Mo'],['Durée','10 min 08 s'],['Logiciel','Logic Pro 11']],
+        extra:[['Métadonnées BWF','Présentes']] }
+    ],
+    raw: 'Général\nFormat : Wave (.WAV) · 84,0 Mio · 10 min 08 s\nAudio  : PCM 24 bits · 48,0 kHz · Mono · 1 152 kb/s'
+  },
+  mkv: {
+    name: 'Export_YouTube_HDR10.mkv',
+    path: '/Volumes/SSD Editing/EXPORTS/Export_YouTube_HDR10.mkv',
+    status: { type: 'ok', text: '✓ HDR10 (PQ · BT.2020) · 10 bits' },
+    chips: [['Conteneur','Matroska MKV'],['Définition','3840 × 2160'],['Codec','AV1 10 bits'],['Couleur','BT.2020 · PQ'],['Durée','06:40'],['Taille','612 Mo']],
+    footer: '5 fichiers chargés · 1 piste vidéo · 1 piste audio · 1 sous-titre',
+    cards: [
+      { title:'Vidéo', sub:'Piste 1 · AV1', ico:'V', icoClass:'ico-mkv',
+        rows:[['Codec','AV1 (Main@L5.1)','hi'],['Définition','3840 × 2160 (UHD 4K)'],['Cadence','60,000 ips (constant)'],['HDR','HDR10 (SMPTE ST 2086 · PQ)'],['Espace couleur','BT.2020 · 10 bits · 4:2:0']],
+        extra:[['MaxCLL / MaxFALL','1000 cd/m² / 400 cd/m²']] },
+      { title:'Audio', sub:'Piste 1 · Opus', ico:'A', icoClass:'ico-aud',
+        rows:[['Codec','Opus','hi'],['Canaux','2 canaux (Stéréo)'],['Échantillonnage','48,0 kHz'],['Débit','160 kb/s']],
+        extra:[['Langue','Français']] }
+    ],
+    raw: 'Général\nFormat : Matroska (.MKV) · 612 Mio · 6 min 40 s\nVidéo  : AV1 10 bits · 3840 × 2160 · 60 ips · HDR10 (BT.2020 / PQ)'
+  },
+  flac: {
+    name: 'Podcast_Episode14_Mix.flac',
+    path: '/Volumes/SSD Editing/AUDIO/Podcast_Episode14_Mix.flac',
+    status: { type: 'ok', text: '✓ Compression sans perte · 16 bits' },
+    chips: [['Format','FLAC'],['Canaux','Stéréo'],['Fréquence','48,0 kHz · 16 bits'],['Débit','812 kb/s'],['Durée','25:18'],['Taille','148 Mo']],
+    footer: '5 fichiers chargés · 0 piste vidéo · 1 piste audio',
+    cards: [
+      { title:'Audio', sub:'Piste 1 · FLAC', ico:'A', icoClass:'ico-aud',
+        rows:[['Codec','FLAC (sans perte)','hi'],['Canaux','2 canaux (Stéréo)'],['Échantillonnage','48,0 kHz · 16 bits'],['Débit','812 kb/s (VBR)']],
+        extra:[['Bibliothèque','libFLAC 1.4.3']] }
+    ],
+    raw: 'Général\nFormat : FLAC · 148 Mio · 25 min 18 s\nAudio  : FLAC 16 bits · 48,0 kHz · Stéréo · 812 kb/s'
+  }
+};
+
+const win = document.getElementById('win');
+const rr = document.getElementById('rr');
+const rrv = document.getElementById('rrv');
+
+function syncRange(v) {
+  win.style.setProperty('--rr', v);
+  rr.value = v;
+  rrv.textContent = v;
+}
+rr.oninput = () => syncRange(rr.value);
+[0, 8, 14, 22].forEach(v => {
+  const el = document.getElementById('r-' + v);
+  if (el) el.onchange = () => { if (el.checked) syncRange(v); };
+});
+
+function selectFile(id) {
+  const f = FILES[id];
+  if (!f) return;
+  document.querySelectorAll('#fileList .file-row').forEach(r => r.classList.toggle('on', r.dataset.id === id));
+  document.getElementById('hero').innerHTML = `
+    <div class="hero-top">
+      <div style="min-width:0;flex:1">
+        <div class="hero-title">${f.name}</div>
+        <div class="hero-path mono" title="${f.path}">${f.path}</div>
+      </div>
+      <span class="status-badge ${f.status.type}">${f.status.text}</span>
+    </div>
+    <div class="specs-strip">
+      ${f.chips.map(([k,v]) => `<span class="spec-chip"><span>${k}</span> <b>${v}</b></span>`).join('')}
+    </div>`;
+  document.getElementById('grid').innerHTML = f.cards.map(c => `
+    <article class="card">
+      <div class="card-head">
+        <div class="stream-ico ${c.icoClass}">${c.ico}</div>
+        <div class="card-title">${c.title}</div>
+        <div class="card-sub">${c.sub}</div>
+      </div>
+      <div class="kv-list">
+        ${c.rows.map(([k,v,cls]) => `<div class="kv"><span class="k">${k}</span><span class="v ${cls||''}">${v}</span></div>`).join('')}
+        ${(c.extra||[]).map(([k,v]) => `<div class="kv kv-extra"><span class="k">${k}</span><span class="v">${v}</span></div>`).join('')}
+      </div>
+    </article>`).join('');
+  document.getElementById('rawBox').textContent = f.raw;
+  document.getElementById('footSummary').textContent = f.footer;
+}
+
+document.querySelectorAll('#fileList .file-row').forEach(r => {
+  r.onclick = () => selectFile(r.dataset.id);
+});
+
+document.getElementById('filterInput').oninput = e => {
+  const q = e.target.value.trim().toLowerCase();
+  let count = 0;
+  document.querySelectorAll('#fileList .file-row').forEach(r => {
+    const ok = !q || r.textContent.toLowerCase().includes(q);
+    r.style.display = ok ? '' : 'none';
+    if (ok) count++;
+  });
+  document.getElementById('fileCount').textContent = count;
+};
+
+document.getElementById('btnCopy').onclick = () => {
+  const btn = document.getElementById('btnCopy');
+  const prev = btn.textContent;
+  btn.textContent = '✓ Résumé copié';
+  setTimeout(() => btn.textContent = prev, 1400);
+};
+</script>
+</body>
+</html>

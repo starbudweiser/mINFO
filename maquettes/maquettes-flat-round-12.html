@@ -1,0 +1,822 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>mINFO — Maquettes détaillées (Flat Round 12 · Pastel)</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{
+  font:13px/1.45 -apple-system,"SF Pro Text",system-ui,sans-serif;
+  background:#0b0b0d;color:#f5f5f7;
+  -webkit-font-smoothing:antialiased;
+  font-variant-numeric:tabular-nums;
+}
+.mono{font-family:"SF Mono",ui-monospace,Menlo,monospace}
+.sr-radio{position:absolute;opacity:0;pointer-events:none;width:0;height:0}
+
+/* ---------- Barre de pilotage ---------- */
+.page-top{padding:16px 24px 6px;display:flex;gap:12px;align-items:baseline;flex-wrap:wrap}
+.page-top h1{font-size:19px;font-weight:700;letter-spacing:-.01em}
+.page-top .sub{color:#98989f;font-size:12.5px}
+
+.nav-row{display:flex;align-items:center;gap:12px;padding:8px 24px 12px;flex-wrap:wrap}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs label{
+  background:#232327;color:#f5f5f7;border:1px solid #303035;
+  padding:6px 14px;border-radius:999px;font-size:12.5px;font-weight:500;
+  cursor:pointer;user-select:none;transition:background .12s,color .12s;
+}
+.tabs label:hover{background:#2c2c31}
+
+.seg-th{
+  margin-left:auto;display:inline-flex;background:#232327;
+  border:1px solid #303035;border-radius:999px;padding:2px;
+}
+.seg-th label{
+  color:#98989f;font-size:12px;font-weight:500;
+  padding:4px 12px;border-radius:999px;cursor:pointer;user-select:none;
+}
+
+/* États actifs navigation */
+#s-1:checked ~ .nav-row label[for="s-1"],
+#s-2:checked ~ .nav-row label[for="s-2"],
+#s-3:checked ~ .nav-row label[for="s-3"],
+#s-4:checked ~ .nav-row label[for="s-4"],
+#s-5:checked ~ .nav-row label[for="s-5"]{
+  background:#7dd3e8;border-color:#7dd3e8;color:#0b242c;font-weight:600;
+}
+#th-sombre:checked ~ .nav-row label[for="th-sombre"],
+#th-clair:checked ~ .nav-row label[for="th-clair"]{
+  background:#35353a;color:#f5f5f7;font-weight:600;
+}
+
+.stage{padding:0 24px 36px;overflow-x:auto}
+.screen{display:none}
+#s-1:checked ~ .stage .scr-1,
+#s-2:checked ~ .stage .scr-2,
+#s-3:checked ~ .stage .scr-3,
+#s-4:checked ~ .stage .scr-4,
+#s-5:checked ~ .stage .scr-5{display:block}
+
+/* ---------- Palette Flat Round 12 · Pastel ---------- */
+/* Sombre commun (Socle) + Pastels doux */
+#th-sombre:checked ~ .stage{
+  --bg:#131316;--main-bg:#1c1c1f;--side-bg:#232327;--card-bg:#232327;--float-bg:#2c2c31;--sunken:#0c0c0e;
+  --ctl:rgba(255,255,255,.08);--ctl-h:rgba(255,255,255,.14);--row-h:rgba(255,255,255,.07);--row-sel:rgba(255,255,255,.14);
+  --sep:rgba(255,255,255,.09);--sep-strong:rgba(255,255,255,.18);
+  --text:#f5f5f7;--text-strong:#ffffff;--text-muted:#98989f;--text-subtle:rgba(235,235,245,.44);
+  --acc:#84c2ff;--on-acc:#062847;--acc-text:#9bd0ff;
+  --brand:#7dd3e8;
+  /* Pastels sémantiques */
+  --p-vid:#7dd3e8;--p-vid-ink:#092c36;--p-vid-bg:rgba(125,211,232,.16);
+  --p-aud:#8ee6ad;--p-aud-ink:#0e331c;--p-aud-bg:rgba(142,230,173,.16);
+  --p-gen:#b8a9ff;--p-gen-ink:#20164d;--p-gen-bg:rgba(184,169,255,.16);
+  --p-sub:#f9cf87;--p-sub-ink:#422804;--p-sub-bg:rgba(249,207,135,.16);
+  --p-mkv:#e2a8f8;--p-mkv-ink:#381147;--p-mkv-bg:rgba(226,168,248,.16);
+  --p-err:#f79d9d;--p-err-ink:#4a1010;--p-err-bg:rgba(247,157,157,.16);
+  --scrim:rgba(0,0,0,.44);
+  --win-shadow:0 22px 60px rgba(0,0,0,.48);
+  --float-shadow:0 14px 36px rgba(0,0,0,.42);
+}
+
+/* Clair sable (Socle) + Pastels doux lisibles */
+#th-clair:checked ~ .stage{
+  --bg:#ece3d0;--main-bg:#f7f1e3;--side-bg:#f7f1e3;--card-bg:#ece3d0;--float-bg:#fbf7ec;--sunken:#e6dcc4;
+  --ctl:#e1d6bd;--ctl-h:#d8cbae;--row-h:rgba(43,38,25,.06);--row-sel:#dbcdae;
+  --sep:rgba(43,38,25,.13);--sep-strong:rgba(43,38,25,.24);
+  --text:#2b2619;--text-strong:#1c180e;--text-muted:#5c533d;--text-subtle:rgba(43,38,25,.46);
+  --acc:#e78a4e;--on-acc:#1c180e;--acc-text:#a8501c;
+  --brand:#0f748c;
+  /* Pastels sur sable (fond pastel + texte foncé à contraste >= 4,5:1) */
+  --p-vid:#7dd3e8;--p-vid-ink:#0c3b47;--p-vid-bg:rgba(125,211,232,.34);
+  --p-aud:#8ee6ad;--p-aud-ink:#144d2a;--p-aud-bg:rgba(142,230,173,.34);
+  --p-gen:#b8a9ff;--p-gen-ink:#2c1f6b;--p-gen-bg:rgba(184,169,255,.32);
+  --p-sub:#f9cf87;--p-sub-ink:#5c3804;--p-sub-bg:rgba(249,207,135,.40);
+  --p-mkv:#e2a8f8;--p-mkv-ink:#4c1a61;--p-mkv-bg:rgba(226,168,248,.32);
+  --p-err:#f79d9d;--p-err-ink:#6b1717;--p-err-bg:rgba(247,157,157,.34);
+  --scrim:rgba(43,38,25,.26);
+  --win-shadow:0 22px 55px rgba(43,38,25,.22);
+  --float-shadow:0 14px 36px rgba(43,38,25,.20);
+}
+
+/* Rayons fixes Flat Round 12 */
+.stage{
+  --rw:16px;--r-panel:12px;--r-card:10px;--r-btn:9px;--r-row:10px;--r-ico:8px;--r-pill:999px;--r-sheet:22px;
+}
+
+/* ---------- Fenêtre principale ---------- */
+.win{
+  width:100%;max-width:1140px;min-height:680px;
+  display:grid;grid-template-columns:284px minmax(0,1fr);grid-template-rows:36px minmax(0,1fr);
+  gap:6px 8px;padding:6px 8px 8px;
+  background:var(--bg);color:var(--text);
+  border-radius:var(--rw);box-shadow:var(--win-shadow);
+  position:relative;overflow:hidden;
+}
+.win.no-side{grid-template-columns:1fr}
+.win.no-side .bar{grid-column:1}
+
+.lights{display:flex;gap:8px;align-items:center;flex:none}
+.lights i{width:12px;height:12px;border-radius:50%;display:block}
+.lights i:nth-child(1){background:#ff5f57}.lights i:nth-child(2){background:#febc2e}.lights i:nth-child(3){background:#28c840}
+.brand{font-weight:700;font-size:15px;color:var(--text-strong);white-space:nowrap}
+.brand b{color:var(--brand);font-weight:800}
+
+.bar{grid-column:1/3;display:flex;align-items:center;gap:10px;padding:0 6px;min-width:0}
+.bar-left{display:flex;align-items:center;gap:12px;width:278px;flex:none}
+.bar-right{flex:1;display:flex;align-items:center;gap:6px;min-width:0}
+.spacer{flex:1;min-width:4px}
+
+.seg-view{
+  display:inline-flex;align-items:center;background:var(--side-bg);border:0.5px solid var(--sep);
+  border-radius:var(--r-pill);padding:2px;gap:2px;flex:none;
+}
+.seg-view label,.seg-view span{
+  color:var(--text-muted);font-size:12px;font-weight:500;
+  padding:3px 11px;border-radius:var(--r-pill);cursor:pointer;white-space:nowrap;user-select:none;
+}
+.seg-view .on{background:var(--acc);color:var(--on-acc);font-weight:600}
+
+#v1-ess:checked ~ .stage .scr-1 .seg-view label[for="v1-ess"],
+#v1-comp:checked ~ .stage .scr-1 .seg-view label[for="v1-comp"],
+#v1-brut:checked ~ .stage .scr-1 .seg-view label[for="v1-brut"]{
+  background:var(--acc);color:var(--on-acc);font-weight:600;
+}
+.kv-extra{display:none}
+#v1-comp:checked ~ .stage .scr-1 .kv-extra{display:flex}
+#v1-brut:checked ~ .stage .scr-1 .grid{display:none}
+#v1-brut:checked ~ .stage .scr-1 .raw-box{display:block}
+
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  height:28px;padding:0 11px;background:var(--ctl);color:var(--text);
+  border:0.5px solid var(--sep);border-radius:var(--r-btn);
+  font:inherit;font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap;flex:none;
+}
+.bar .btn{height:26px;padding:0 10px}
+.btn:hover{background:var(--ctl-h)}
+.btn.pri{background:var(--acc);color:var(--on-acc);border-color:transparent;font-weight:600}
+.btn.pill{border-radius:var(--r-pill)}
+
+/* Panneau latéral */
+.side{
+  display:flex;flex-direction:column;gap:10px;padding:12px;
+  background:var(--side-bg);border:0.5px solid var(--sep);border-radius:var(--r-panel);
+  overflow:hidden;min-width:0;
+}
+.search{
+  display:flex;align-items:center;gap:8px;height:32px;padding:0 11px;
+  background:var(--ctl);border-radius:var(--r-pill);color:var(--text-muted);font-size:12px;
+}
+.sec-h{
+  font-size:11px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;
+  color:var(--text-muted);padding:2px 6px;display:flex;justify-content:space-between;
+}
+.files{display:flex;flex-direction:column;gap:3px;flex:1;overflow-y:auto}
+.file-row{
+  display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:9px;align-items:center;
+  padding:7px 8px;border-radius:var(--r-row);cursor:pointer;min-width:0;
+}
+.file-row:hover{background:var(--row-h)}
+.file-row.on{background:var(--row-sel)}
+.file-ico{
+  width:28px;height:28px;border-radius:var(--r-ico);
+  display:grid;place-items:center;font-size:10px;font-weight:700;flex:none;
+}
+.ico-vid{background:var(--p-vid);color:var(--p-vid-ink)}
+.ico-aud{background:var(--p-aud);color:var(--p-aud-ink)}
+.ico-gen{background:var(--p-gen);color:var(--p-gen-ink)}
+.ico-sub{background:var(--p-sub);color:var(--p-sub-ink)}
+.ico-mkv{background:var(--p-mkv);color:var(--p-mkv-ink)}
+
+.file-meta{min-width:0}
+.file-name{font-size:12.5px;font-weight:500;color:var(--text-strong);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.file-sub{font-size:11px;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.pill-mini{font-size:10px;font-weight:600;padding:2px 7px;border-radius:var(--r-pill);background:var(--ctl);color:var(--text-muted)}
+.pill-mini.warn{background:var(--p-sub-bg);color:var(--p-sub)}
+#th-clair:checked ~ .stage .pill-mini.warn{color:var(--p-sub-ink)}
+.pill-mini.hdr{background:var(--p-mkv-bg);color:var(--p-mkv)}
+#th-clair:checked ~ .stage .pill-mini.hdr{color:var(--p-mkv-ink)}
+
+.drop-foot{margin-top:auto;padding-top:10px;border-top:1px solid var(--sep);display:flex;flex-direction:column;gap:8px}
+.drop-hint{border:1px dashed var(--sep-strong);border-radius:var(--r-card);padding:9px;text-align:center;font-size:11.5px;color:var(--text-muted)}
+
+/* Zone principale */
+.main{
+  display:flex;flex-direction:column;gap:12px;padding:16px 18px 12px;
+  background:var(--main-bg);border:0.5px solid var(--sep);border-radius:var(--r-panel);
+  overflow:hidden;min-width:0;
+}
+.hero{
+  background:var(--card-bg);border:0.5px solid var(--sep);border-radius:var(--r-card);
+  padding:14px 16px;display:flex;flex-direction:column;gap:10px;
+}
+.hero-top{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.hero-title{font-size:16px;font-weight:700;color:var(--text-strong)}
+.hero-path{font-size:11.5px;color:var(--acc-text);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+
+.badge-ok{
+  display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;
+  padding:4px 10px;border-radius:var(--r-pill);background:var(--p-aud-bg);color:var(--p-aud);white-space:nowrap;
+}
+#th-clair:checked ~ .stage .badge-ok{color:var(--p-aud-ink)}
+.badge-warn{
+  display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;
+  padding:4px 10px;border-radius:var(--r-pill);background:var(--p-sub-bg);color:var(--p-sub);white-space:nowrap;
+}
+#th-clair:checked ~ .stage .badge-warn{color:var(--p-sub-ink)}
+
+.specs-strip{display:flex;flex-wrap:wrap;gap:6px}
+.spec-chip{
+  display:inline-flex;align-items:center;gap:6px;padding:4px 10px;
+  border-radius:var(--r-pill);background:var(--ctl);font-size:12px;
+}
+.spec-chip span{color:var(--text-muted);font-size:11px}
+.spec-chip b{font-weight:600;color:var(--text-strong)}
+
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;flex:1;min-height:0;overflow-y:auto;align-content:start}
+.card{
+  background:var(--card-bg);border:0.5px solid var(--sep);border-radius:var(--r-card);
+  padding:14px 16px;display:flex;flex-direction:column;gap:8px;min-width:0;
+}
+.card-head{display:flex;align-items:center;gap:10px;padding-bottom:8px;border-bottom:1px solid var(--sep)}
+.stream-ico{width:26px;height:26px;border-radius:var(--r-ico);display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
+.card-title{font-size:13px;font-weight:650;color:var(--text-strong)}
+.card-sub{font-size:11px;color:var(--text-muted);margin-left:auto;white-space:nowrap}
+
+.kv-list{display:flex;flex-direction:column;gap:5px}
+.kv{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:12.5px}
+.kv .k{color:var(--text-muted);flex:none}
+.kv .v{color:var(--text-strong);font-weight:500;text-align:right;min-width:0}
+.kv .v.hi{color:var(--acc-text);font-weight:600}
+
+.raw-box{
+  display:none;flex:1;min-height:0;overflow:auto;
+  background:var(--sunken);border:0.5px solid var(--sep);border-radius:var(--r-card);
+  padding:14px 16px;font-size:11.5px;line-height:1.55;color:var(--text);white-space:pre;
+}
+.foot{display:flex;align-items:center;gap:10px;padding-top:8px;border-top:1px solid var(--sep);font-size:11.5px;color:var(--text-muted)}
+
+/* ---------- Écran 2 : Comparaison ---------- */
+.cmp-table{
+  background:var(--card-bg);border:0.5px solid var(--sep);border-radius:var(--r-card);
+  overflow:hidden;flex:1;display:flex;flex-direction:column;
+}
+.cmp-head,.cmp-row{
+  display:grid;grid-template-columns:160px minmax(0,1fr) minmax(0,1fr);
+  gap:12px;padding:10px 16px;align-items:center;border-bottom:0.5px solid var(--sep);
+}
+.cmp-head{background:var(--ctl);font-size:12px;font-weight:650;color:var(--text-strong)}
+.cmp-row{font-size:12.5px}
+.cmp-row:last-child{border-bottom:0}
+.cmp-row .k{color:var(--text-muted)}
+.cmp-row.diff{background:rgba(255,255,255,.035)}
+#th-clair:checked ~ .stage .cmp-row.diff{background:rgba(43,38,25,.045)}
+.cmp-row.diff .val-b{color:var(--p-sub);font-weight:600}
+#th-clair:checked ~ .stage .cmp-row.diff .val-b{color:var(--p-sub-ink)}
+.cmp-row.better .val-b{color:var(--p-aud);font-weight:600}
+#th-clair:checked ~ .stage .cmp-row.better .val-b{color:var(--p-aud-ink)}
+
+/* ---------- Écran 3 : Premier lancement / État vide ---------- */
+.empty-wrap{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;gap:14px;padding:24px;
+}
+.app-icon-mock{
+  width:84px;height:84px;border-radius:19px;
+  background:linear-gradient(135deg,#38c4de,#0d6e8f);
+  display:grid;place-items:center;color:#fff;font-size:36px;font-weight:800;
+}
+.empty-title{font-size:22px;font-weight:700;color:var(--text-strong);letter-spacing:-.02em}
+.empty-title b{color:var(--brand)}
+.empty-desc{font-size:13px;color:var(--text-muted);max-width:420px}
+.drop-zone-big{
+  width:100%;max-width:520px;padding:28px 24px;
+  border:1.5px dashed var(--sep-strong);border-radius:var(--r-panel);
+  background:var(--card-bg);display:flex;flex-direction:column;align-items:center;gap:12px;
+}
+.fmt-pills{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;
+  width:100%;max-width:380px;margin-top:6px;
+}
+.fmt-pill{
+  display:inline-flex;align-items:center;justify-content:center;
+  height:26px;padding:0 12px;line-height:1;
+  font-size:11.5px;font-weight:600;border-radius:var(--r-pill);white-space:nowrap;
+}
+
+/* ---------- Écran 4 : Feuille d'export ---------- */
+.scrim{
+  position:absolute;inset:0;background:var(--scrim);
+  display:grid;place-items:center;padding:24px;
+}
+.sheet{
+  width:100%;max-width:560px;background:var(--main-bg);
+  border:0.5px solid var(--sep);border-radius:var(--r-sheet);
+  box-shadow:var(--float-shadow);padding:22px 24px;
+  display:flex;flex-direction:column;gap:14px;
+}
+.sheet h2{font-size:17px;font-weight:700;color:var(--text-strong)}
+.sheet-sub{font-size:12.5px;color:var(--text-muted);margin-top:-8px}
+.fmt-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.fmt-card{
+  background:var(--card-bg);border:0;border-radius:var(--r-card);
+  padding:12px 10px;text-align:center;display:flex;flex-direction:column;gap:4px;cursor:pointer;
+}
+.fmt-card.on{background:var(--acc)}
+.fmt-card.on b,.fmt-card.on span{color:var(--on-acc)}
+.fmt-card.on span{opacity:.78}
+.fmt-card b{font-size:12.5px;color:var(--text-strong)}
+.fmt-card span{font-size:11px;color:var(--text-muted)}
+.sheet-preview{
+  background:var(--sunken);border:0.5px solid var(--sep);border-radius:var(--r-card);
+  padding:12px;font-size:11.5px;line-height:1.5;color:var(--text);white-space:pre-wrap;
+}
+.sheet-foot{display:flex;justify-content:flex-end;gap:8px;margin-top:4px}
+
+/* ---------- Écran 5 : Réglages ---------- */
+.settings-win{
+  width:100%;max-width:620px;margin:0 auto;
+  background:var(--bg);color:var(--text);
+  border-radius:var(--rw);box-shadow:var(--win-shadow);
+  border:0.5px solid var(--sep);overflow:hidden;
+}
+.set-top{
+  display:flex;align-items:center;gap:16px;padding:12px 18px;
+  border-bottom:0.5px solid var(--sep);
+}
+.set-tabs{display:flex;gap:6px;margin:0 auto}
+.set-tab{
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  width:84px;padding:8px 6px;border-radius:var(--r-panel);
+  font-size:11px;font-weight:500;color:var(--text-muted);
+}
+.set-tab.on{background:var(--row-sel);color:var(--text-strong);font-weight:600}
+.set-tab .st-ico{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:12px;font-weight:700}
+
+.set-body{padding:18px 20px 22px;display:flex;flex-direction:column;gap:16px}
+.set-group-title{font-size:12px;font-weight:600;color:var(--text-muted);margin:0 0 6px 8px}
+.set-group{
+  background:var(--side-bg);border:0.5px solid var(--sep);border-radius:var(--r-panel);
+  overflow:hidden;
+}
+.set-row{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  padding:11px 14px;border-bottom:0.5px solid var(--sep);font-size:13px;
+}
+.set-row:last-child{border-bottom:0}
+.set-row small{display:block;font-size:11.5px;color:var(--text-muted);margin-top:2px}
+.toggle{
+  width:38px;height:22px;border-radius:999px;background:var(--p-aud);
+  position:relative;flex:none;
+}
+.toggle::after{
+  content:"";position:absolute;top:2px;right:2px;width:18px;height:18px;
+  border-radius:50%;background:#ffffff;
+}
+.toggle.off{background:var(--ctl)}
+.toggle.off::after{right:auto;left:2px}
+
+@media (max-width: 920px){
+  .win{grid-template-columns:220px minmax(0,1fr)}
+  .bar-left{width:206px}
+  .grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<input class="sr-radio" type="radio" name="screen" id="s-1" checked>
+<input class="sr-radio" type="radio" name="screen" id="s-2">
+<input class="sr-radio" type="radio" name="screen" id="s-3">
+<input class="sr-radio" type="radio" name="screen" id="s-4">
+<input class="sr-radio" type="radio" name="screen" id="s-5">
+
+<input class="sr-radio" type="radio" name="theme" id="th-sombre" checked>
+<input class="sr-radio" type="radio" name="theme" id="th-clair">
+
+<input class="sr-radio" type="radio" name="v1" id="v1-ess" checked>
+<input class="sr-radio" type="radio" name="v1" id="v1-comp">
+<input class="sr-radio" type="radio" name="v1" id="v1-brut">
+
+<div class="page-top">
+  <h1><span style="color:#7dd3e8">m</span>INFO — Maquettes détaillées</h1>
+  <span class="sub">Flat Round · rayon 12 · palette pastel (sombre commun &amp; clair sable)</span>
+</div>
+
+<div class="nav-row">
+  <nav class="tabs">
+    <label for="s-1">1. Inspecteur</label>
+    <label for="s-2">2. Comparaison</label>
+    <label for="s-3">3. Accueil vide</label>
+    <label for="s-4">4. Feuille d'export</label>
+    <label for="s-5">5. Réglages</label>
+  </nav>
+  <span class="seg-th">
+    <label for="th-sombre">Sombre</label>
+    <label for="th-clair">Clair (sable)</label>
+  </span>
+</div>
+
+<div class="stage">
+
+  <!-- ==================== ÉCRAN 1 : INSPECTEUR ==================== -->
+  <section class="screen scr-1">
+    <div class="win">
+      <div class="bar">
+        <div class="bar-left">
+          <div class="lights"><i></i><i></i><i></i></div>
+          <div class="brand"><b>m</b>INFO</div>
+        </div>
+        <div class="bar-right">
+          <div class="seg-view">
+            <label for="v1-ess">Essentiel</label>
+            <label for="v1-comp">Complet</label>
+            <label for="v1-brut">Brut</label>
+          </div>
+          <div class="spacer"></div>
+          <button class="btn" type="button">Comparer</button>
+          <button class="btn" type="button">Copier le résumé</button>
+          <button class="btn" type="button">Exporter…</button>
+        </div>
+      </div>
+
+      <aside class="side">
+        <div class="search">⌕ <span>Filtrer les fichiers…</span></div>
+        <div class="sec-h"><span>Fichiers ouverts</span><span>5</span></div>
+        <div class="files">
+          <div class="file-row on">
+            <div class="file-ico ico-vid">MOV</div>
+            <div class="file-meta">
+              <div class="file-name">Trailer_Rivebois_Master_4K.mov</div>
+              <div class="file-sub">4K · ProRes 422 HQ · 4,82 Go</div>
+            </div>
+          </div>
+          <div class="file-row">
+            <div class="file-ico ico-vid">MP4</div>
+            <div class="file-meta">
+              <div class="file-name">Interview_Studio_A_Cam1.mp4</div>
+              <div class="file-sub">1080p · H.265 · 842 Mo</div>
+            </div>
+            <span class="pill-mini warn">VFR</span>
+          </div>
+          <div class="file-row">
+            <div class="file-ico ico-aud">WAV</div>
+            <div class="file-meta">
+              <div class="file-name">VoixOff_Narrateur_FR_v3.wav</div>
+              <div class="file-sub">PCM 24 bits · 48 kHz · 84 Mo</div>
+            </div>
+          </div>
+          <div class="file-row">
+            <div class="file-ico ico-mkv">MKV</div>
+            <div class="file-meta">
+              <div class="file-name">Export_YouTube_HDR10.mkv</div>
+              <div class="file-sub">4K HDR10 · AV1 · 612 Mo</div>
+            </div>
+            <span class="pill-mini hdr">HDR</span>
+          </div>
+          <div class="file-row">
+            <div class="file-ico ico-aud">FLAC</div>
+            <div class="file-meta">
+              <div class="file-name">Podcast_Episode14_Mix.flac</div>
+              <div class="file-sub">FLAC · Stéréo · 48 kHz · 148 Mo</div>
+            </div>
+          </div>
+        </div>
+        <div class="drop-foot">
+          <div class="drop-hint">Glissez-déposez des fichiers vidéo, audio ou image</div>
+          <button class="btn pri" style="width:100%;height:34px" type="button">Ouvrir des fichiers…</button>
+        </div>
+      </aside>
+
+      <main class="main">
+        <section class="hero">
+          <div class="hero-top">
+            <div style="min-width:0;flex:1">
+              <div class="hero-title">Trailer_Rivebois_Master_4K.mov</div>
+              <div class="hero-path mono">/Volumes/SSD Editing/RENDUS/Trailer_Rivebois_Master_4K.mov</div>
+            </div>
+            <span class="badge-ok">✓ Cadence constante · prêt pour diffusion</span>
+          </div>
+          <div class="specs-strip">
+            <span class="spec-chip"><span>Conteneur</span> <b>QuickTime MOV</b></span>
+            <span class="spec-chip"><span>Définition</span> <b>3840 × 2160</b></span>
+            <span class="spec-chip"><span>Cadence</span> <b>23,976 ips</b></span>
+            <span class="spec-chip"><span>Couleur</span> <b>10 bits · 4:2:2 · Rec.709</b></span>
+            <span class="spec-chip"><span>Durée</span> <b>02:14</b></span>
+            <span class="spec-chip"><span>Taille</span> <b>4,82 Go</b></span>
+          </div>
+        </section>
+
+        <section class="grid">
+          <article class="card">
+            <div class="card-head">
+              <div class="stream-ico ico-vid">V</div>
+              <div class="card-title">Vidéo</div>
+              <div class="card-sub">Piste 1 · ProRes</div>
+            </div>
+            <div class="kv-list">
+              <div class="kv"><span class="k">Codec</span><span class="v hi">Apple ProRes 422 HQ (apch)</span></div>
+              <div class="kv"><span class="k">Définition</span><span class="v">3840 × 2160 (UHD 4K · 16:9)</span></div>
+              <div class="kv"><span class="k">Cadence</span><span class="v">23,976 ips (constant)</span></div>
+              <div class="kv"><span class="k">Débit</span><span class="v">706 Mb/s</span></div>
+              <div class="kv"><span class="k">Chrominance</span><span class="v">4:2:2 · 10 bits</span></div>
+              <div class="kv"><span class="k">Espace couleur</span><span class="v">BT.709 · TV (16–235)</span></div>
+              <div class="kv kv-extra"><span class="k">Matrice / Transfert</span><span class="v">BT.709 / BT.709</span></div>
+              <div class="kv kv-extra"><span class="k">Balayage</span><span class="v">Progressif</span></div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <div class="stream-ico ico-aud">A</div>
+              <div class="card-title">Audio</div>
+              <div class="card-sub">Piste 1 · Français</div>
+            </div>
+            <div class="kv-list">
+              <div class="kv"><span class="k">Codec</span><span class="v hi">PCM signé (Little Endian)</span></div>
+              <div class="kv"><span class="k">Canaux</span><span class="v">2 canaux (Stéréo · L R)</span></div>
+              <div class="kv"><span class="k">Échantillonnage</span><span class="v">48,0 kHz · 24 bits</span></div>
+              <div class="kv"><span class="k">Débit</span><span class="v">2 304 kb/s (constant)</span></div>
+              <div class="kv"><span class="k">Langue</span><span class="v">Français (défaut)</span></div>
+              <div class="kv kv-extra"><span class="k">Taille du flux</span><span class="v">36,9 Mo (0,7 %)</span></div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <div class="stream-ico ico-gen">G</div>
+              <div class="card-title">Général</div>
+              <div class="card-sub">Conteneur</div>
+            </div>
+            <div class="kv-list">
+              <div class="kv"><span class="k">Format</span><span class="v">QuickTime (.MOV)</span></div>
+              <div class="kv"><span class="k">Taille</span><span class="v">4,82 Go (5 176 420 864 o)</span></div>
+              <div class="kv"><span class="k">Durée</span><span class="v">2 min 14 s 380 ms</span></div>
+              <div class="kv"><span class="k">Débit global</span><span class="v">709 Mb/s</span></div>
+              <div class="kv"><span class="k">Logiciel</span><span class="v">DaVinci Resolve 19.1</span></div>
+              <div class="kv kv-extra"><span class="k">Encodé le</span><span class="v">2026-12-05 18:42 UTC</span></div>
+            </div>
+          </article>
+
+          <article class="card">
+            <div class="card-head">
+              <div class="stream-ico ico-sub">T</div>
+              <div class="card-title">Sous-titres &amp; Timecode</div>
+              <div class="card-sub">2 pistes · 4 chapitres</div>
+            </div>
+            <div class="kv-list">
+              <div class="kv"><span class="k">Sous-titre 1</span><span class="v">Français · Timed Text (défaut)</span></div>
+              <div class="kv"><span class="k">Sous-titre 2</span><span class="v">Anglais · Timed Text</span></div>
+              <div class="kv"><span class="k">Chapitres</span><span class="v">4 marqueurs (00:00 → 02:14)</span></div>
+              <div class="kv"><span class="k">Timecode</span><span class="v">01:00:00:00 (23,976 NDF)</span></div>
+              <div class="kv kv-extra"><span class="k">Format texte</span><span class="v">tx3g</span></div>
+            </div>
+          </article>
+        </section>
+
+        <pre class="raw-box mono">Général
+Nom complet            : /Volumes/SSD Editing/RENDUS/Trailer_Rivebois_Master_4K.mov
+Format                 : QuickTime (.MOV)
+Taille du fichier      : 4,82 Go
+Durée                  : 2 min 14 s 380 ms
+Débit global           : 709 Mb/s
+
+Vidéo #1
+Codec                  : Apple ProRes 422 HQ (apch)
+Définition             : 3840 × 2160 (16:9) · 23,976 ips (constant)
+Chrominance / Couleur  : 4:2:2 · 10 bits · BT.709
+
+Audio #1
+Codec                  : PCM signé (Little Endian) · 24 bits · 48,0 kHz · Stéréo</pre>
+
+        <footer class="foot">
+          <span>5 fichiers chargés · 1 vidéo · 1 audio · 2 sous-titres</span>
+          <span class="spacer"></span>
+          <span>Aucun fichier d'origine n'est modifié</span>
+        </footer>
+      </main>
+    </div>
+  </section>
+
+  <!-- ==================== ÉCRAN 2 : COMPARAISON ==================== -->
+  <section class="screen scr-2">
+    <div class="win">
+      <div class="bar">
+        <div class="bar-left">
+          <div class="lights"><i></i><i></i><i></i></div>
+          <div class="brand"><b>m</b>INFO</div>
+        </div>
+        <div class="bar-right">
+          <div class="seg-view">
+            <span>Inspecteur</span>
+            <span class="on">Comparaison (2)</span>
+          </div>
+          <div class="spacer"></div>
+          <button class="btn" type="button">Afficher les différences seules</button>
+          <button class="btn" type="button">Copier le tableau</button>
+        </div>
+      </div>
+
+      <aside class="side">
+        <div class="sec-h"><span>Fichiers comparés</span><span>2</span></div>
+        <div class="files">
+          <div class="file-row on">
+            <div class="file-ico ico-vid">A</div>
+            <div class="file-meta">
+              <div class="file-name">Trailer_Rivebois_Master_4K.mov</div>
+              <div class="file-sub">Référence · ProRes 422 HQ</div>
+            </div>
+          </div>
+          <div class="file-row on">
+            <div class="file-ico ico-mkv">B</div>
+            <div class="file-meta">
+              <div class="file-name">Export_YouTube_HDR10.mkv</div>
+              <div class="file-sub">Cible · AV1 10 bits</div>
+            </div>
+          </div>
+        </div>
+        <div class="drop-foot">
+          <button class="btn" style="width:100%" type="button">Inverser A ↔ B</button>
+        </div>
+      </aside>
+
+      <main class="main">
+        <div class="hero">
+          <div class="hero-top">
+            <div>
+              <div class="hero-title">Comparaison technique</div>
+              <div class="hero-path">7 différences relevées sur 10 propriétés clés</div>
+            </div>
+            <span class="badge-warn">⚠ Espace couleur et cadence différents</span>
+          </div>
+        </div>
+
+        <div class="cmp-table">
+          <div class="cmp-head">
+            <span>Propriété</span>
+            <span>A · Trailer_Rivebois_Master_4K.mov</span>
+            <span>B · Export_YouTube_HDR10.mkv</span>
+          </div>
+          <div class="cmp-row diff"><span class="k">Conteneur</span><span>QuickTime (.MOV)</span><span class="val-b">Matroska (.MKV)</span></div>
+          <div class="cmp-row better"><span class="k">Taille</span><span>4,82 Go</span><span class="val-b">612 Mo (−87 %)</span></div>
+          <div class="cmp-row diff"><span class="k">Codec vidéo</span><span>Apple ProRes 422 HQ</span><span class="val-b">AV1 (Main@L5.1)</span></div>
+          <div class="cmp-row"><span class="k">Définition</span><span>3840 × 2160 (16:9)</span><span>3840 × 2160 (16:9)</span></div>
+          <div class="cmp-row diff"><span class="k">Cadence</span><span>23,976 ips (constant)</span><span class="val-b">60,000 ips (constant)</span></div>
+          <div class="cmp-row diff"><span class="k">Chrominance</span><span>4:2:2 · 10 bits</span><span class="val-b">4:2:0 · 10 bits</span></div>
+          <div class="cmp-row diff"><span class="k">Espace couleur</span><span>BT.709 (SDR)</span><span class="val-b">BT.2020 · PQ (HDR10)</span></div>
+          <div class="cmp-row diff"><span class="k">Codec audio</span><span>PCM 24 bits · 2 304 kb/s</span><span class="val-b">Opus · 160 kb/s</span></div>
+          <div class="cmp-row"><span class="k">Échantillonnage</span><span>48,0 kHz · Stéréo</span><span>48,0 kHz · Stéréo</span></div>
+        </div>
+
+        <footer class="foot">
+          <span>Surlignage pastel pêche = différence · menthe = gain de poids</span>
+          <span class="spacer"></span>
+          <span>⌘K pour ajouter un fichier</span>
+        </footer>
+      </main>
+    </div>
+  </section>
+
+  <!-- ==================== ÉCRAN 3 : ACCUEIL VIDE ==================== -->
+  <section class="screen scr-3">
+    <div class="win no-side">
+      <div class="bar">
+        <div class="bar-left">
+          <div class="lights"><i></i><i></i><i></i></div>
+          <div class="brand"><b>m</b>INFO</div>
+        </div>
+        <div class="spacer"></div>
+        <button class="btn" type="button">Réglages</button>
+      </div>
+      <main class="main">
+        <div class="empty-wrap">
+          <div class="app-icon-mock">i</div>
+          <div class="empty-title"><b>m</b>INFO</div>
+          <p class="empty-desc">Ouvrez ou glissez-déposez un fichier vidéo, audio ou image pour inspecter ses pistes, codecs, cadences et métadonnées en un clin d'œil.</p>
+          <div class="drop-zone-big">
+            <button class="btn pri pill" style="height:36px;padding:0 20px" type="button">Ouvrir des fichiers…</button>
+            <div style="font-size:12px;color:var(--text-muted)">ou glissez un dossier complet ici · aucun fichier n'est modifié</div>
+            <div class="fmt-pills">
+              <span class="fmt-pill ico-vid">MOV · MP4 · MXF</span>
+              <span class="fmt-pill ico-mkv">MKV · WebM · ProRes</span>
+              <span class="fmt-pill ico-aud">WAV · FLAC · AAC · MP3</span>
+              <span class="fmt-pill ico-gen">PNG · HEIC · EXR · TIFF</span>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </section>
+
+  <!-- ==================== ÉCRAN 4 : FEUILLE D'EXPORT ==================== -->
+  <section class="screen scr-4">
+    <div class="win no-side">
+      <div class="bar">
+        <div class="bar-left">
+          <div class="lights"><i></i><i></i><i></i></div>
+          <div class="brand"><b>m</b>INFO</div>
+        </div>
+      </div>
+      <main class="main" style="opacity:.35">
+        <div class="hero">
+          <div class="hero-title">Trailer_Rivebois_Master_4K.mov</div>
+          <div class="hero-path mono">/Volumes/SSD Editing/RENDUS/Trailer_Rivebois_Master_4K.mov</div>
+        </div>
+      </main>
+      <div class="scrim">
+        <div class="sheet">
+          <h2>Exporter la fiche technique</h2>
+          <p class="sheet-sub">Trailer_Rivebois_Master_4K.mov · choisissez le format de sortie</p>
+          <div class="fmt-grid">
+            <div class="fmt-card on"><b>Résumé</b><span>Texte court</span></div>
+            <div class="fmt-card"><b>Texte</b><span>.TXT complet</span></div>
+            <div class="fmt-card"><b>JSON</b><span>.JSON structuré</span></div>
+            <div class="fmt-card"><b>Markdown</b><span>.MD tableau</span></div>
+          </div>
+          <pre class="sheet-preview mono">Trailer_Rivebois_Master_4K.mov — 4,82 Go · 02:14
+Vidéo : Apple ProRes 422 HQ · 3840×2160 · 23,976 ips (CFR) · 10 bits 4:2:2 · BT.709 · 706 Mb/s
+Audio : PCM 24 bits · 48 kHz · Stéréo · 2 304 kb/s (Français)
+Sous-titres : Français (défaut), Anglais · 4 chapitres</pre>
+          <div class="sheet-foot">
+            <button class="btn" type="button">Annuler</button>
+            <button class="btn" type="button">Copier</button>
+            <button class="btn pri" type="button">Enregistrer le fichier…</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== ÉCRAN 5 : RÉGLAGES ==================== -->
+  <section class="screen scr-5">
+    <div class="settings-win">
+      <div class="set-top">
+        <div class="lights"><i></i><i></i><i></i></div>
+        <div class="set-tabs">
+          <div class="set-tab on"><span class="st-ico ico-vid">G</span>Général</div>
+          <div class="set-tab"><span class="st-ico ico-gen">A</span>Analyse</div>
+          <div class="set-tab"><span class="st-ico ico-aud">M</span>Mises à jour</div>
+        </div>
+        <div style="width:52px"></div>
+      </div>
+      <div class="set-body">
+        <div>
+          <div class="set-group-title">Apparence</div>
+          <div class="set-group">
+            <div class="set-row">
+              <div>Thème<small>Sombre commun ou clair sable</small></div>
+              <div class="seg-view"><span>Clair</span><span class="on">Sombre</span><span>Auto</span></div>
+            </div>
+            <div class="set-row">
+              <div>Vue par défaut à l'ouverture</div>
+              <div class="seg-view"><span class="on">Essentiel</span><span>Complet</span><span>Brut</span></div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="set-group-title">Analyse &amp; alertes</div>
+          <div class="set-group">
+            <div class="set-row">
+              <div>Signaler les cadences variables (VFR)<small>Affiche un avertissement pastel sur les fichiers VFR</small></div>
+              <div class="toggle"></div>
+            </div>
+            <div class="set-row">
+              <div>Unités de taille binaires (Gio / Mio)<small>Désactivé : unités décimales macOS (Go / Mo)</small></div>
+              <div class="toggle off"></div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="set-group-title">Intégration Finder</div>
+          <div class="set-group">
+            <div class="set-row">
+              <div>Menu contextuel de niveau 1 (« Inspecter avec mINFO »)<small>Extension Finder Sync active sur les fichiers vidéo, audio et image pris en charge</small></div>
+              <button class="btn" type="button">Réglages Extensions…</button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="set-group-title">Mises à jour</div>
+          <div class="set-group">
+            <div class="set-row">
+              <div>Installer les mises à jour automatiquement<small>Vérification quotidienne via les releases GitHub signées</small></div>
+              <div class="toggle"></div>
+            </div>
+            <div class="set-row">
+              <div>Version 1.0.0</div>
+              <button class="btn" type="button">Rechercher une mise à jour</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</div>
+</body>
+</html>
