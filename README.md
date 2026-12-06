@@ -22,6 +22,15 @@ Modern and readable technical inspector for video, audio, and image files on mac
 - **Autonome** : embarque `libmediainfo` et utilise `ImageIO` pour les images, sans dépendance externe.
 - **Quatre langues** : français, anglais, espagnol et italien.
 
+## Documentation
+
+- [Guide utilisateur (FR)](docs/GUIDE_UTILISATEUR.md)
+- [User Guide (EN)](docs/USER_GUIDE_EN.md)
+- [Fiche de présentation FR / EN (PDF)](docs/mINFO-presentation-FR-EN.pdf)
+- [Guide complet FR / EN (PDF)](docs/mINFO-guide-FR-EN.pdf)
+
+![mINFO](docs/screenshot.png)
+
 ## Compilation locale
 
 ```zsh
