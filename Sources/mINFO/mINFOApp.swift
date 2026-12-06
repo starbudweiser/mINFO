@@ -61,7 +61,22 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSToolbarDelegate {
     }
 
     func application(_ application: NSApplication, open urls: [URL]) {
-        AppState.shared.openURLs(urls)
+        var fileURLs: [URL] = []
+        for url in urls {
+            if url.scheme == "minfo",
+               let comps = URLComponents(url: url, resolvingAgainstBaseURL: false),
+               let items = comps.queryItems {
+                for item in items where item.name == "p" {
+                    if let path = item.value, !path.isEmpty {
+                        fileURLs.append(URL(fileURLWithPath: path))
+                    }
+                }
+            } else if url.isFileURL {
+                fileURLs.append(url)
+            }
+        }
+        guard !fileURLs.isEmpty else { return }
+        AppState.shared.openURLs(fileURLs)
         if !silentLaunch {
             mainWindow?.makeKeyAndOrderFront(nil)
             NSApp.activate(ignoringOtherApps: true)

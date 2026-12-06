@@ -36,6 +36,7 @@ cp Resources/Info.plist "$APP/Contents/Info.plist"
 if [ -n "${DEV:-}" ]; then
   /usr/libexec/PlistBuddy -c "Set :CFBundleName mINFO Dev" "$APP/Contents/Info.plist"
   /usr/libexec/PlistBuddy -c "Set :CFBundleDisplayName mINFO Dev" "$APP/Contents/Info.plist"
+  /usr/libexec/PlistBuddy -c "Set :CFBundleURLTypes:0:CFBundleURLSchemes:0 minfo-dev" "$APP/Contents/Info.plist"
 fi
 
 # 2. Embarquement de libmediainfo + libzen (autonome, zéro dépendance Homebrew au runtime)

@@ -40,14 +40,12 @@ class FinderSync: FIFinderSync {
     @objc private func inspectSelected(_ sender: AnyObject?) {
         let urls = selectedSupportedURLs()
         guard !urls.isEmpty else { return }
-        // mINFO.app/Contents/PlugIns/mINFOFinderSync.appex -> mINFO.app
-        let appURL = Bundle.main.bundleURL
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-            .deletingLastPathComponent()
-        let config = NSWorkspace.OpenConfiguration()
-        config.activates = true
-        NSWorkspace.shared.open(urls, withApplicationAt: appURL, configuration: config) { _, _ in }
+        var comps = URLComponents()
+        comps.scheme = "minfo"
+        comps.host = "open"
+        comps.queryItems = urls.map { URLQueryItem(name: "p", value: $0.path) }
+        guard let targetURL = comps.url else { return }
+        NSWorkspace.shared.open(targetURL)
     }
 
     private func selectedSupportedURLs() -> [URL] {
