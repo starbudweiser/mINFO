@@ -75,6 +75,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSToolbarDelegate {
         return true
     }
 
+    func applicationDidBecomeActive(_ notification: Notification) {
+        AppState.shared.refreshFinderExtensionStatus()
+    }
+
     private func parseCLI() {
         let args = CommandLine.arguments
         var i = 1

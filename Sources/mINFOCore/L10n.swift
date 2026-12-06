@@ -48,6 +48,11 @@ public enum L {
             "btn.clear": "Tout effacer",
             "btn.remove": "Retirer",
             "btn.open_ext_settings": "Réglages Extensions…",
+            "btn.enable_ext": "Activer l'extension",
+            "btn.manage_ext": "Gérer dans Réglages…",
+            "ext.status.active": "✓ Active",
+            "ext.status.inactive": "Désactivée",
+            "ext.banner": "Menu clic droit Finder désactivé — activez l'extension « Inspecter avec mINFO »",
 
             // Sidebar
             "side.filter": "Filtrer les fichiers…",
@@ -223,6 +228,11 @@ public enum L {
             "btn.clear": "Clear all",
             "btn.remove": "Remove",
             "btn.open_ext_settings": "Extension Settings…",
+            "btn.enable_ext": "Enable extension",
+            "btn.manage_ext": "Manage in Settings…",
+            "ext.status.active": "✓ Active",
+            "ext.status.inactive": "Disabled",
+            "ext.banner": "Finder right-click menu is disabled — enable the \"Inspect with mINFO\" extension",
 
             "side.filter": "Filter files…",
             "side.opened_files": "Opened files",
@@ -388,6 +398,11 @@ public enum L {
             "btn.clear": "Vaciar todo",
             "btn.remove": "Quitar",
             "btn.open_ext_settings": "Ajustes de extensiones…",
+            "btn.enable_ext": "Activar extensión",
+            "btn.manage_ext": "Gestionar en Ajustes…",
+            "ext.status.active": "✓ Activa",
+            "ext.status.inactive": "Desactivada",
+            "ext.banner": "Menú clic derecho del Finder desactivado — activa la extensión «Inspeccionar con mINFO»",
 
             "side.filter": "Filtrar archivos…",
             "side.opened_files": "Archivos abiertos",
@@ -553,6 +568,11 @@ public enum L {
             "btn.clear": "Cancella tutto",
             "btn.remove": "Rimuovi",
             "btn.open_ext_settings": "Impostazioni estensioni…",
+            "btn.enable_ext": "Attiva estensione",
+            "btn.manage_ext": "Gestisci in Impostazioni…",
+            "ext.status.active": "✓ Attiva",
+            "ext.status.inactive": "Disattivata",
+            "ext.banner": "Menu clic destro del Finder disattivato — attiva l'estensione «Ispeziona con mINFO»",
 
             "side.filter": "Filtra file…",
             "side.opened_files": "File aperti",

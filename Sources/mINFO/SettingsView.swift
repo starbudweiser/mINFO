@@ -68,13 +68,27 @@ struct SettingsView: View {
 
             SettingsGroup(title: L.t("set.sec.finder")) {
                 SettingsRow(title: L.t("set.finder_menu"), subtitle: L.t("set.finder_menu_sub")) {
-                    ToolbarFlatButton(title: L.t("btn.open_ext_settings")) {
-                        if let url = URL(string: "x-apple.systempreferences:com.apple.ExtensionsPreferences") {
-                            NSWorkspace.shared.open(url)
+                    HStack(spacing: 8) {
+                        Text(state.isFinderExtensionEnabled ? L.t("ext.status.active") : L.t("ext.status.inactive"))
+                            .font(.system(size: 11, weight: .semibold))
+                            .foregroundColor(state.isFinderExtensionEnabled ? Theme.pastelAudText : Theme.pastelSubText)
+                            .padding(.horizontal, 9)
+                            .padding(.vertical, 3)
+                            .background(Capsule().fill(state.isFinderExtensionEnabled ? Theme.pastelAudBg : Theme.pastelSubBg))
+
+                        if state.isFinderExtensionEnabled {
+                            ToolbarFlatButton(title: L.t("btn.manage_ext")) {
+                                state.openFinderExtensionSettings()
+                            }
+                        } else {
+                            ToolbarFlatButton(title: L.t("btn.enable_ext"), isPrimary: true) {
+                                state.activateFinderExtension()
+                            }
                         }
                     }
                 }
             }
+            .onAppear { state.refreshFinderExtensionStatus() }
 
             SettingsGroup(title: L.t("set.sec.updates")) {
                 SettingsRow(title: L.t("upd.auto"), subtitle: L.t("upd.auto_sub")) {

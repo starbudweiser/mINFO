@@ -1,6 +1,7 @@
 import Foundation
 import AppKit
 import SwiftUI
+import FinderSync
 import mINFOCore
 
 enum InspectorViewMode: String, CaseIterable, Identifiable {
@@ -37,6 +38,7 @@ final class AppState: ObservableObject {
     @Published var showSettings: Bool = false
     @Published var copiedToast: Bool = false
     @Published var isAnalyzing: Bool = false
+    @Published var isFinderExtensionEnabled: Bool = false
 
     @Published var themePreference: AppThemePreference {
         didSet {
@@ -66,6 +68,47 @@ final class AppState: ObservableObject {
 
         self.flagVFR = UserDefaults.standard.object(forKey: "flagVFR") as? Bool ?? true
         self.useBinaryUnits = UserDefaults.standard.object(forKey: "useBinaryUnits") as? Bool ?? false
+        self.isFinderExtensionEnabled = Self.queryFinderExtensionEnabled()
+    }
+
+    static func queryFinderExtensionEnabled() -> Bool {
+        FIFinderSyncController.isExtensionEnabled
+    }
+
+    func refreshFinderExtensionStatus() {
+        isFinderExtensionEnabled = Self.queryFinderExtensionEnabled()
+    }
+
+    func activateFinderExtension() {
+        let appexURL = Bundle.main.bundleURL
+            .appendingPathComponent("Contents/PlugIns/mINFOFinderSync.appex")
+        let bundleID = (Bundle.main.bundleIdentifier ?? "fr.stephan.minfo") + ".findersync"
+
+        Task.detached {
+            if FileManager.default.fileExists(atPath: appexURL.path) {
+                let add = Process()
+                add.executableURL = URL(fileURLWithPath: "/usr/bin/pluginkit")
+                add.arguments = ["-a", appexURL.path]
+                try? add.run()
+                add.waitUntilExit()
+
+                let enable = Process()
+                enable.executableURL = URL(fileURLWithPath: "/usr/bin/pluginkit")
+                enable.arguments = ["-e", "use", "-i", bundleID]
+                try? enable.run()
+                enable.waitUntilExit()
+            }
+            await MainActor.run {
+                self.refreshFinderExtensionStatus()
+                if !self.isFinderExtensionEnabled {
+                    FIFinderSyncController.showExtensionManagementInterface()
+                }
+            }
+        }
+    }
+
+    func openFinderExtensionSettings() {
+        FIFinderSyncController.showExtensionManagementInterface()
     }
 
     var analyzerOptions: AnalyzerOptions {

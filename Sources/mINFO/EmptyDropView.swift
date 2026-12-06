@@ -77,8 +77,24 @@ struct EmptyDropView: View {
                     RoundedRectangle(cornerRadius: Theme.rPanel, style: .continuous)
                         .strokeBorder(Theme.sepStrong, style: StrokeStyle(lineWidth: 1.5, dash: [6, 4]))
                 )
+
+                if !state.isFinderExtensionEnabled {
+                    HStack(spacing: 12) {
+                        Text(L.t("ext.banner"))
+                            .font(.system(size: 12))
+                            .foregroundColor(Theme.textMuted)
+                            .lineLimit(1)
+                        ToolbarFlatButton(title: L.t("btn.enable_ext"), isPrimary: true) {
+                            state.activateFinderExtension()
+                        }
+                    }
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 9)
+                    .flatRoundCard(radius: Theme.rCard, fill: Theme.cardBg)
+                }
             }
             .padding(24)
+            .onAppear { state.refreshFinderExtensionStatus() }
             Spacer()
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
