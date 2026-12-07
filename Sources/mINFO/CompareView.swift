@@ -14,15 +14,15 @@ struct CompareView: View {
                 HStack(alignment: .center, spacing: 12) {
                     VStack(alignment: .leading, spacing: 2) {
                         Text(L.t("cmp.title"))
-                            .font(.system(size: 16, weight: .bold))
+                            .font(.ui(16, .bold))
                             .foregroundColor(Theme.textStrong)
                         Text(diffCount > 0 ? L.f("cmp.diffs", diffCount, allRows.count) : L.t("cmp.no_diff"))
-                            .font(.system(size: 12))
+                            .font(.ui(12))
                             .foregroundColor(Theme.accentText)
                     }
                     Spacer()
                     Text(diffCount > 0 ? "⚠ \(L.t("cmp.warn_diff"))" : "✓ \(L.t("cmp.ok_same"))")
-                        .font(.system(size: 11.5, weight: .semibold))
+                        .font(.ui(11.5, .semibold))
                         .foregroundColor(diffCount > 0 ? Theme.pastelSubText : Theme.pastelAudText)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 4)
@@ -35,7 +35,7 @@ struct CompareView: View {
                 VStack(spacing: 0) {
                     HStack(spacing: 12) {
                         Text(L.t("cmp.property"))
-                            .frame(width: 150, alignment: .leading)
+                            .frame(width: Look.t(150), alignment: .leading)
                         Text("A · \(a.fileName)")
                             .lineLimit(1).truncationMode(.middle)
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -43,7 +43,7 @@ struct CompareView: View {
                             .lineLimit(1).truncationMode(.middle)
                             .frame(maxWidth: .infinity, alignment: .leading)
                     }
-                    .font(.system(size: 12, weight: .semibold))
+                    .font(.ui(12, .semibold))
                     .foregroundColor(Theme.textStrong)
                     .padding(.horizontal, 16)
                     .padding(.vertical, 10)
@@ -55,16 +55,16 @@ struct CompareView: View {
                                 HStack(spacing: 12) {
                                     Text(row.label)
                                         .foregroundColor(Theme.textMuted)
-                                        .frame(width: 150, alignment: .leading)
+                                        .frame(width: Look.t(150), alignment: .leading)
                                     Text(row.valueA)
                                         .foregroundColor(Theme.text)
                                         .frame(maxWidth: .infinity, alignment: .leading)
                                     Text(row.valueB)
-                                        .font(.system(size: 12.5, weight: row.isDifferent ? .semibold : .regular).monospacedDigit())
+                                        .font(.ui(12.5, row.isDifferent ? .semibold : .regular).monospacedDigit())
                                         .foregroundColor(row.isBetterSize ? Theme.pastelAudText : (row.isDifferent ? Theme.pastelSubText : Theme.text))
                                         .frame(maxWidth: .infinity, alignment: .leading)
                                 }
-                                .font(.system(size: 12.5).monospacedDigit())
+                                .font(.ui(12.5).monospacedDigit())
                                 .padding(.horizontal, 16)
                                 .padding(.vertical, 10)
                                 .background(row.isDifferent ? Theme.diffRowBg : Color.clear)
@@ -80,11 +80,11 @@ struct CompareView: View {
 
                 HStack {
                     Text(L.t("foot.cmp_legend"))
-                        .font(.system(size: 11.5))
+                        .font(.ui(11.5))
                         .foregroundColor(Theme.textMuted)
                     Spacer()
                     Text(L.t("foot.readonly"))
-                        .font(.system(size: 11.5))
+                        .font(.ui(11.5))
                         .foregroundColor(Theme.textMuted)
                 }
                 .padding(.top, 8)
@@ -94,7 +94,7 @@ struct CompareView: View {
             } else {
                 Spacer()
                 Text(L.t("cmp.need_two"))
-                    .font(.system(size: 13))
+                    .font(.ui(13))
                     .foregroundColor(Theme.textMuted)
                 Spacer()
             }

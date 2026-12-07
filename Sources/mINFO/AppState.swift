@@ -59,6 +59,24 @@ final class AppState: ObservableObject {
         }
     }
 
+    @Published var legibleFont: Bool = UserDefaults.standard.bool(forKey: "legibleFont") {
+        didSet { UserDefaults.standard.set(legibleFont, forKey: "legibleFont"); applyLook() }
+    }
+    @Published var textSize: Double = UserDefaults.standard.object(forKey: "textSize") as? Double ?? 1 {
+        didSet { UserDefaults.standard.set(textSize, forKey: "textSize"); applyLook() }
+    }
+    /// Taille de toute l'interface : le choix enregistré ; `shownZoom` est celle qui tient à l'écran.
+    @Published var zoom: Double = UserDefaults.standard.object(forKey: "interfaceZoom") as? Double ?? 1 {
+        didSet { UserDefaults.standard.set(zoom, forKey: "interfaceZoom") }
+    }
+    @Published var shownZoom: Double = 1
+    var lookID: String { "\(legibleFont)-\(textSize)" }
+
+    func applyLook() {
+        Look.apply(legible: legibleFont, textScale: textSize)
+        objectWillChange.send()
+    }
+
     private init() {
         let savedTheme = UserDefaults.standard.string(forKey: "themePreference") ?? "dark"
         self.themePreference = AppThemePreference(rawValue: savedTheme) ?? .dark
@@ -69,6 +87,7 @@ final class AppState: ObservableObject {
         self.flagVFR = UserDefaults.standard.object(forKey: "flagVFR") as? Bool ?? true
         self.useBinaryUnits = UserDefaults.standard.object(forKey: "useBinaryUnits") as? Bool ?? false
         self.isFinderExtensionEnabled = Self.queryFinderExtensionEnabled()
+        Look.apply(legible: legibleFont, textScale: textSize)
     }
 
     static func queryFinderExtensionEnabled() -> Bool {

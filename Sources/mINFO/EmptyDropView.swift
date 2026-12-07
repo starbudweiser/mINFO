@@ -31,7 +31,7 @@ struct EmptyDropView: View {
                 Theme.brandedTitle("mINFO", size: 22, weight: .bold)
 
                 Text(L.t("empty.desc"))
-                    .font(.system(size: 13))
+                    .font(.ui(13))
                     .foregroundColor(Theme.textMuted)
                     .multilineTextAlignment(.center)
                     .frame(maxWidth: 420)
@@ -41,34 +41,36 @@ struct EmptyDropView: View {
                         state.presentOpenPanel()
                     } label: {
                         Text(L.t("btn.open_files"))
-                            .font(.system(size: 13, weight: .semibold))
+                            .font(.ui(13, .semibold))
                             .foregroundColor(Theme.onAccent)
                             .padding(.horizontal, 22)
-                            .frame(height: 36)
+                            .frame(minHeight: 36)
                             .background(Capsule().fill(Theme.accent))
                     }
                     .buttonStyle(.plain)
 
                     Text(L.t("empty.sub"))
-                        .font(.system(size: 12))
+                        .multilineTextAlignment(.center)
+                        .fixedSize(horizontal: false, vertical: true)
+                        .font(.ui(12))
                         .foregroundColor(Theme.textMuted)
 
                     // Grille symétrique 2×2 parfaitement centrée (zéro ligne orpheline)
                     LazyVGrid(columns: gridColumns, spacing: 8) {
                         ForEach(formatGroups, id: \.0) { label, bg, fg in
                             Text(label)
-                                .font(.system(size: 11.5, weight: .semibold))
+                                .font(.ui(11.5, .semibold))
                                 .foregroundColor(fg)
                                 .frame(maxWidth: .infinity)
-                                .frame(height: 26)
+                                .frame(minHeight: 26)
                                 .background(Capsule().fill(bg))
                         }
                     }
-                    .frame(maxWidth: 380)
+                    .frame(maxWidth: Look.t(380))
                     .padding(.top, 4)
                 }
                 .padding(26)
-                .frame(maxWidth: 520)
+                .frame(maxWidth: Look.t(520))
                 .background(
                     RoundedRectangle(cornerRadius: Theme.rPanel, style: .continuous)
                         .fill(Theme.cardBg)
@@ -81,9 +83,9 @@ struct EmptyDropView: View {
                 if !state.isFinderExtensionEnabled {
                     HStack(spacing: 12) {
                         Text(L.t("ext.banner"))
-                            .font(.system(size: 12))
+                            .font(.ui(12))
                             .foregroundColor(Theme.textMuted)
-                            .lineLimit(1)
+                            .fixedSize(horizontal: false, vertical: true)
                         ToolbarFlatButton(title: L.t("btn.enable_ext"), isPrimary: true) {
                             state.activateFinderExtension()
                         }

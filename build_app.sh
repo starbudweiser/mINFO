@@ -31,6 +31,8 @@ chmod +x "$APP/Contents/MacOS/mINFO"
 if [ -f assets/AppIcon.icns ]; then
   cp assets/AppIcon.icns "$APP/Contents/Resources/AppIcon.icns"
 fi
+mkdir -p "$APP/Contents/Resources/fonts"
+cp assets/fonts/* "$APP/Contents/Resources/fonts/"
 cp Resources/Info.plist "$APP/Contents/Info.plist"
 /usr/libexec/PlistBuddy -c "Set :CFBundleIdentifier $BUNDLE_ID" "$APP/Contents/Info.plist"
 if [ -n "${DEV:-}" ]; then

@@ -21,7 +21,7 @@ final class SettingsWindowController {
         w.backgroundColor = Theme.bgNS
         w.titlebarAppearsTransparent = true
         w.isReleasedWhenClosed = false
-        w.setContentSize(NSSize(width: 620, height: 530))
+        w.setContentSize(NSSize(width: 680, height: min(760, (NSScreen.main?.visibleFrame.height ?? 800) - 80)))
         centerOnMainWindow(w)
         w.makeKeyAndOrderFront(nil)
         self.window = w
@@ -33,12 +33,31 @@ struct SettingsView: View {
     @ObservedObject var updater: Updater
 
     var body: some View {
+        ScrollView {
         VStack(alignment: .leading, spacing: 16) {
             SettingsGroup(title: L.t("set.sec.appearance")) {
                 SettingsRow(title: L.t("set.theme"), subtitle: L.t("set.theme_sub")) {
                     SegmentedCapsule(
                         items: AppThemePreference.allCases.map { ($0, $0.label) },
                         selection: $state.themePreference
+                    )
+                }
+                Divider().overlay(Theme.sep)
+                SettingsRow(title: L.t("look.legible"), subtitle: nil) {
+                    Toggle("", isOn: $state.legibleFont)
+                        .labelsHidden()
+                        .toggleStyle(.switch)
+                        .tint(Theme.pastelAud)
+                }
+                Divider().overlay(Theme.sep)
+                SettingsRow(title: L.t("look.textSize"), subtitle: nil, stacked: true) {
+                    SegmentedCapsule(items: Look.textSizes.map { ($0, InterfaceZoom.label($0)) }, selection: $state.textSize)
+                }
+                Divider().overlay(Theme.sep)
+                SettingsRow(title: L.t("look.size"), subtitle: nil, stacked: true) {
+                    SegmentedCapsule(
+                        items: (AppDelegate.shared?.availableZooms ?? [1]).map { ($0, InterfaceZoom.label($0)) },
+                        selection: Binding(get: { state.shownZoom }, set: { AppDelegate.shared?.setZoom($0) })
                     )
                 }
                 Divider().overlay(Theme.sep)
@@ -70,7 +89,7 @@ struct SettingsView: View {
                 SettingsRow(title: L.t("set.finder_menu"), subtitle: L.t("set.finder_menu_sub")) {
                     HStack(spacing: 8) {
                         Text(state.isFinderExtensionEnabled ? L.t("ext.status.active") : L.t("ext.status.inactive"))
-                            .font(.system(size: 11, weight: .semibold))
+                            .font(.ui(11, .semibold))
                             .foregroundColor(state.isFinderExtensionEnabled ? Theme.pastelAudText : Theme.pastelSubText)
                             .padding(.horizontal, 9)
                             .padding(.vertical, 3)
@@ -112,8 +131,10 @@ struct SettingsView: View {
             }
         }
         .padding(20)
-        .frame(width: 620)
+        }
+        .frame(width: 680, height: min(760, (NSScreen.main?.visibleFrame.height ?? 800) - 80))
         .background(Theme.bg)
+        .id(state.lookID)
     }
 
     private var updateStatusText: String? {
@@ -135,7 +156,7 @@ private struct SettingsGroup<Content: View>: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title)
-                .font(.system(size: 12, weight: .semibold))
+                .font(.ui(12, .semibold))
                 .foregroundColor(Theme.textMuted)
                 .padding(.leading, 8)
             VStack(spacing: 0) {
@@ -149,23 +170,27 @@ private struct SettingsGroup<Content: View>: View {
 private struct SettingsRow<Control: View>: View {
     let title: String
     let subtitle: String?
+    var stacked = false
     @ViewBuilder let control: () -> Control
 
     var body: some View {
-        HStack(spacing: 14) {
+        let layout = stacked ? AnyLayout(VStackLayout(alignment: .leading, spacing: 8)) : AnyLayout(HStackLayout(spacing: 14))
+        layout {
             VStack(alignment: .leading, spacing: 2) {
                 Text(title)
-                    .font(.system(size: 13))
+                    .fixedSize(horizontal: false, vertical: true)
+                    .font(.ui(13))
                     .foregroundColor(Theme.textStrong)
                 if let subtitle, !subtitle.isEmpty {
                     Text(subtitle)
-                        .font(.system(size: 11.5))
+                        .font(.ui(11.5))
                         .foregroundColor(Theme.textMuted)
                 }
             }
-            Spacer(minLength: 10)
+            if !stacked { Spacer(minLength: 10) }
             control()
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 14)
         .padding(.vertical, 10)
     }

@@ -17,10 +17,10 @@ struct ExportSheetView: View {
         VStack(alignment: .leading, spacing: 14) {
             VStack(alignment: .leading, spacing: 4) {
                 Text(L.t("exp.title"))
-                    .font(.system(size: 17, weight: .bold))
+                    .font(.ui(17, .bold))
                     .foregroundColor(Theme.textStrong)
                 Text(L.f("exp.sub", file.fileName))
-                    .font(.system(size: 12.5))
+                    .font(.ui(12.5))
                     .foregroundColor(Theme.textMuted)
                     .lineLimit(1)
                     .truncationMode(.middle)
@@ -35,10 +35,10 @@ struct ExportSheetView: View {
                     } label: {
                         VStack(spacing: 3) {
                             Text(fmt.title)
-                                .font(.system(size: 12.5, weight: .semibold))
+                                .font(.ui(12.5, .semibold))
                                 .foregroundColor(isSelected ? Theme.onAccent : Theme.textStrong)
                             Text(fmt.subtitle)
-                                .font(.system(size: 11))
+                                .font(.ui(11))
                                 .foregroundColor(isSelected ? Theme.onAccent.opacity(0.78) : Theme.textMuted)
                         }
                         .frame(maxWidth: .infinity)
@@ -54,7 +54,7 @@ struct ExportSheetView: View {
 
             ScrollView {
                 Text(previewText)
-                    .font(.system(size: 11.5, design: .monospaced))
+                    .font(.ui(11.5, mono: true))
                     .foregroundColor(Theme.text)
                     .textSelection(.enabled)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -100,10 +100,10 @@ private struct SheetButtonStyle: ButtonStyle {
     let primary: Bool
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(size: 12.5, weight: primary ? .semibold : .medium))
+            .font(.ui(12.5, primary ? .semibold : .medium))
             .foregroundColor(primary ? Theme.onAccent : Theme.text)
             .padding(.horizontal, 14)
-            .frame(height: 30)
+            .frame(minHeight: 30)
             .background(
                 RoundedRectangle(cornerRadius: Theme.rBtn, style: .continuous)
                     .fill(primary ? Theme.accent : Theme.control)

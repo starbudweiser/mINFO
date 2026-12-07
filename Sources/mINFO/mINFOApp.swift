@@ -27,7 +27,8 @@ func centerOnMainWindow(_ child: NSWindow) {
 }
 
 @MainActor
-final class AppDelegate: NSObject, NSApplicationDelegate, NSToolbarDelegate {
+final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
+    static let baseSize = NSSize(width: 900, height: 580)
     static weak var shared: AppDelegate?
     var mainWindow: NSWindow?
     private var silentLaunch = false
@@ -44,6 +45,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSToolbarDelegate {
         AppState.shared.applyAppearance()
         buildMenus()
         createMainWindow()
+        NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
+            MainActor.assumeIsolated {
+                guard let step = InterfaceZoom.shortcut(event) else { return event }
+                self?.stepZoom(step)
+                return nil
+            }
+        }
 
         if !cliFiles.isEmpty {
             AppState.shared.openURLs(cliFiles)
@@ -114,6 +122,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSToolbarDelegate {
                     AppState.shared.themePreference = pref
                 }
                 i += 1
+            } else if arg == "--zoom", i + 1 < args.count {
+                AppState.shared.zoom = Double(args[i + 1]) ?? 1
+                i += 1
+            } else if arg == "--text", i + 1 < args.count {
+                AppState.shared.textSize = Double(args[i + 1]) ?? 1
+                i += 1
+            } else if arg == "--legible" {
+                AppState.shared.legibleFont = true
             } else if arg == "--open", i + 1 < args.count {
                 cliFiles.append(URL(fileURLWithPath: args[i + 1]))
                 i += 1
@@ -125,24 +141,23 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSToolbarDelegate {
     }
 
     private func createMainWindow() {
-        let contentView = MainView(state: AppState.shared)
-        let host = NSHostingController(rootView: contentView)
-        let w = NSWindow(contentViewController: host)
+        let host = NSHostingController(rootView: RootView(state: AppState.shared))
+        host.sizingOptions = []
+        let w = ZoomableWindow(contentViewController: host)
         w.title = "mINFO"
         w.styleMask = [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView]
         w.titlebarAppearsTransparent = true
         w.titleVisibility = .hidden
         w.isMovableByWindowBackground = true
         w.backgroundColor = Theme.bgNS
-        w.minSize = NSSize(width: 900, height: 580)
-        w.setContentSize(NSSize(width: 1140, height: 700))
-
-        // Barre d'outils unifiée vide pour aligner les boutons de fenêtre sur la rangée de 36 px
-        let tb = NSToolbar(identifier: "mINFOToolbar")
-        tb.delegate = self
-        tb.showsBaselineSeparator = false
-        w.toolbar = tb
-        w.toolbarStyle = .unifiedCompact
+        w.delegate = self
+        let area = NSScreen.main?.visibleFrame.size ?? NSSize(width: 1440, height: 900)
+        let level = InterfaceZoom.fitting(AppState.shared.zoom, in: area, base: Self.baseSize)
+        AppState.shared.shownZoom = level
+        WindowChrome.scale = level
+        w.contentMinSize = NSSize(width: Self.baseSize.width * level, height: Self.baseSize.height * level)
+        w.setContentSize(NSSize(width: min(1140 * level, area.width), height: min(700 * level, area.height)))
+        WindowChrome.watch(w)
 
         centerOnCursorScreen(w)
         if silentLaunch {
@@ -152,7 +167,32 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSToolbarDelegate {
             NSApp.activate(ignoringOtherApps: true)
         }
         self.mainWindow = w
+        DispatchQueue.main.async { WindowChrome.placeButtons(w) }
     }
+
+    func windowDidResize(_ notification: Notification) { replaceButtons() }
+    func windowDidBecomeKey(_ notification: Notification) { replaceButtons() }
+    func windowDidResignKey(_ notification: Notification) { replaceButtons() }
+    func windowDidExitFullScreen(_ notification: Notification) { replaceButtons() }
+    private func replaceButtons() { if let w = mainWindow { WindowChrome.placeButtons(w) } }
+
+    var availableZooms: [Double] {
+        let area = (mainWindow?.screen ?? NSScreen.main)?.visibleFrame.size ?? Self.baseSize
+        return InterfaceZoom.available(in: area, base: Self.baseSize)
+    }
+
+    func setZoom(_ level: Double) {
+        AppState.shared.zoom = level
+        AppState.shared.shownZoom = level
+        if let w = mainWindow { InterfaceZoom.resize(w, to: level, base: Self.baseSize) }
+    }
+
+    private func stepZoom(_ step: Int) {
+        setZoom(InterfaceZoom.next(from: AppState.shared.shownZoom, step: step, in: availableZooms))
+    }
+    @objc private func zoomIn() { stepZoom(1) }
+    @objc private func zoomOut() { stepZoom(-1) }
+    @objc private func zoomReset() { stepZoom(0) }
 
     private func buildMenus() {
         let mainMenu = NSMenu()
@@ -177,6 +217,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSToolbarDelegate {
         fileMenu.addItem(withTitle: L.t("btn.copy_summary"), action: #selector(copySummary), keyEquivalent: "c")
         fileItem.submenu = fileMenu
         mainMenu.addItem(fileItem)
+
+        let viewItem = NSMenuItem()
+        let viewMenu = NSMenu(title: L.t("menu.view"))
+        InterfaceZoom.addMenuItems(to: viewMenu, titles: (L.t("menu.zoomIn"), L.t("menu.zoomOut"), L.t("menu.zoomReset")),
+                                   target: self, actions: (#selector(zoomIn), #selector(zoomOut), #selector(zoomReset)))
+        viewItem.submenu = viewMenu
+        mainMenu.addItem(viewItem)
 
         NSApp.mainMenu = mainMenu
     }
@@ -206,6 +253,14 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSToolbarDelegate {
                 try? png.write(to: URL(fileURLWithPath: out))
             }
         }
+    }
+}
+
+/// Contenu de la fenêtre principale à la taille choisie ; redessiné quand la police ou le texte changent.
+struct RootView: View {
+    @ObservedObject var state: AppState
+    var body: some View {
+        ZoomedContent(zoom: CGFloat(state.shownZoom)) { MainView(state: state).id(state.lookID) }
     }
 }
 

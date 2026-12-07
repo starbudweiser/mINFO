@@ -17,7 +17,7 @@ struct InspectorView: View {
             if state.viewMode == .raw {
                 ScrollView([.vertical, .horizontal]) {
                     Text(file.rawText)
-                        .font(.system(size: 11.5, design: .monospaced))
+                        .font(.ui(11.5, mono: true))
                         .foregroundColor(Theme.text)
                         .textSelection(.enabled)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -40,11 +40,11 @@ struct InspectorView: View {
             HStack {
                 let countText = state.files.count == 1 ? L.t("foot.file_loaded") : L.f("foot.files_loaded", state.files.count)
                 Text(file.footerSummary.isEmpty ? countText : "\(countText) · \(file.footerSummary)")
-                    .font(.system(size: 11.5))
+                    .font(.ui(11.5))
                     .foregroundColor(Theme.textMuted)
                 Spacer()
                 Text(L.t("foot.readonly"))
-                    .font(.system(size: 11.5))
+                    .font(.ui(11.5))
                     .foregroundColor(Theme.textMuted)
             }
             .padding(.top, 8)
@@ -67,7 +67,7 @@ private struct HeroCard: View {
             HStack(alignment: .top, spacing: 12) {
                 VStack(alignment: .leading, spacing: 2) {
                     Text(file.fileName)
-                        .font(.system(size: 16, weight: .bold))
+                        .font(.ui(16, .bold))
                         .foregroundColor(Theme.textStrong)
                         .lineLimit(1)
                         .truncationMode(.middle)
@@ -75,7 +75,7 @@ private struct HeroCard: View {
 
                     Button(action: onReveal) {
                         Text(file.url.path)
-                            .font(.system(size: 11.5, design: .monospaced))
+                            .font(.ui(11.5, mono: true))
                             .foregroundColor(Theme.accentText)
                             .lineLimit(1)
                             .truncationMode(.middle)
@@ -87,7 +87,7 @@ private struct HeroCard: View {
 
                 let isWarn = file.statusAlert.kind == .warning
                 Text(file.statusAlert.message)
-                    .font(.system(size: 11.5, weight: .semibold))
+                    .font(.ui(11.5, .semibold))
                     .foregroundColor(isWarn ? Theme.pastelSubText : Theme.pastelAudText)
                     .padding(.horizontal, 10)
                     .padding(.vertical, 4)
@@ -99,10 +99,10 @@ private struct HeroCard: View {
                 ForEach(file.chips) { chip in
                     HStack(spacing: 5) {
                         Text(chip.label)
-                            .font(.system(size: 11))
+                            .font(.ui(11))
                             .foregroundColor(Theme.textMuted)
                         Text(chip.value)
-                            .font(.system(size: 12, weight: .semibold).monospacedDigit())
+                            .font(.ui(12, .semibold).monospacedDigit())
                             .foregroundColor(Theme.textStrong)
                     }
                     .padding(.horizontal, 10)
@@ -130,19 +130,19 @@ private struct StreamCardView: View {
         VStack(alignment: .leading, spacing: 8) {
             HStack(spacing: 10) {
                 Text(card.badgeLetter)
-                    .font(.system(size: 12, weight: .bold))
+                    .font(.ui(12, .bold))
                     .foregroundColor(colors.fg)
-                    .frame(width: 26, height: 26)
+                    .frame(width: Look.t(26), height: Look.t(26))
                     .background(RoundedRectangle(cornerRadius: Theme.rIco, style: .continuous).fill(colors.bg))
 
                 Text(card.title)
-                    .font(.system(size: 13, weight: .semibold))
+                    .font(.ui(13, .semibold))
                     .foregroundColor(Theme.textStrong)
 
                 Spacer()
 
                 Text(card.subtitle)
-                    .font(.system(size: 11))
+                    .font(.ui(11))
                     .foregroundColor(Theme.textMuted)
                     .lineLimit(1)
             }
@@ -155,12 +155,12 @@ private struct StreamCardView: View {
                 ForEach(rows) { prop in
                     HStack(alignment: .firstTextBaseline, spacing: 10) {
                         Text(prop.label)
-                            .font(.system(size: 12.5))
+                            .font(.ui(12.5))
                             .foregroundColor(Theme.textMuted)
-                            .fixedSize(horizontal: true, vertical: false)
+                            .fixedSize(horizontal: false, vertical: true)
                         Spacer(minLength: 8)
                         Text(prop.value)
-                            .font(.system(size: 12.5, weight: (prop.isHighlighted || prop.isWarning) ? .semibold : .medium).monospacedDigit())
+                            .font(.ui(12.5, (prop.isHighlighted || prop.isWarning) ? .semibold : .medium).monospacedDigit())
                             .foregroundColor(prop.isWarning ? Theme.pastelSubText : (prop.isHighlighted ? Theme.accentText : Theme.textStrong))
                             .multilineTextAlignment(.trailing)
                             .textSelection(.enabled)

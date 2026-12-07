@@ -20,6 +20,7 @@ Modern and readable technical inspector for video, audio, and image files on mac
 - **Menu contextuel Finder (niveau 1)** : clic droit sur un fichier vidéo, audio ou image pris en charge → **Inspecter avec mINFO** (via l'extension Finder Sync incluse).
 - **Export et copie** : résumé court, `.TXT`, `.JSON` et `.MD`.
 - **Autonome** : embarque `libmediainfo` et utilise `ImageIO` pour les images, sans dépendance externe.
+- **Confort de lecture** : police très lisible (Atkinson Hyperlegible Next), taille du texte de 100 à 150 %, taille de l'interface de 90 à 150 % (⌥ + / ⌥ − / ⌥ 0).
 - **Quatre langues** : français, anglais, espagnol et italien.
 
 ## Documentation

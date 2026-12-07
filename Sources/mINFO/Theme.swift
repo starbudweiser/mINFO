@@ -130,7 +130,7 @@ enum Theme {
         var result = Text("")
         for ch in name {
             let piece = Text(String(ch))
-                .font(.system(size: size, weight: ch.isLowercase ? .heavy : weight))
+                .font(.ui(size, ch.isLowercase ? .heavy : weight))
                 .foregroundColor(ch.isLowercase ? brand : textStrong)
             result = result + piece
         }

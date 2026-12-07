@@ -152,10 +152,14 @@ struct SegmentedCapsule<T: Hashable>: View {
                     selection = value
                 } label: {
                     Text(title)
-                        .font(.system(size: 12, weight: isSelected ? .semibold : .medium))
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                        .font(.ui(12, isSelected ? .semibold : .medium))
                         .foregroundColor(isSelected ? Theme.onAccent : Theme.textMuted)
                         .padding(.horizontal, 11)
-                        .frame(height: 22)
+                        .frame(minHeight: 22)
                         .background(
                             Capsule()
                                 .fill(isSelected ? Theme.accent : Color.clear)
@@ -186,10 +190,10 @@ struct ToolbarFlatButton: View {
     var body: some View {
         Button(action: action) {
             Text(title)
-                .font(.system(size: 12, weight: (isPrimary || isActive) ? .semibold : .medium))
+                .font(.ui(12, (isPrimary || isActive) ? .semibold : .medium))
                 .foregroundColor((isPrimary || isActive) ? Theme.onAccent : Theme.text)
                 .padding(.horizontal, 10)
-                .frame(height: 26)
+                .frame(minHeight: 26)
                 .background(
                     RoundedRectangle(cornerRadius: Theme.rBtn, style: .continuous)
                         .fill((isPrimary || isActive) ? Theme.accent : (hovered ? Theme.controlHover : Theme.control))
@@ -208,26 +212,26 @@ struct SidebarView: View {
             if state.workspaceMode == .inspector {
                 HStack(spacing: 6) {
                     Image(systemName: "magnifyingglass")
-                        .font(.system(size: 11))
+                        .font(.ui(11))
                         .foregroundColor(Theme.textMuted)
                     TextField(L.t("side.filter"), text: $state.filterText)
                         .textFieldStyle(.plain)
-                        .font(.system(size: 12))
+                        .font(.ui(12))
                         .foregroundColor(Theme.text)
                 }
                 .padding(.horizontal, 10)
-                .frame(height: 30)
+                .frame(minHeight: 30)
                 .background(Capsule().fill(Theme.control))
             }
 
             HStack {
                 Text((state.workspaceMode == .compare ? L.t("side.compared_files") : L.t("side.opened_files")).uppercased())
-                    .font(.system(size: 10.5, weight: .semibold))
+                    .font(.ui(10.5, .semibold))
                     .tracking(0.5)
                     .foregroundColor(Theme.textMuted)
                 Spacer()
                 Text("\(state.workspaceMode == .compare ? min(2, state.files.count) : state.filteredFiles.count)")
-                    .font(.system(size: 11, weight: .semibold).monospacedDigit())
+                    .font(.ui(11, .semibold).monospacedDigit())
                     .foregroundColor(Theme.textMuted)
             }
             .padding(.horizontal, 6)
@@ -273,16 +277,16 @@ struct SidebarView: View {
                         state.swapComparison()
                     } label: {
                         Text(L.t("btn.swap_ab"))
-                            .font(.system(size: 12, weight: .medium))
+                            .font(.ui(12, .medium))
                             .foregroundColor(Theme.text)
                             .frame(maxWidth: .infinity)
-                            .frame(height: 32)
+                            .frame(minHeight: 32)
                             .background(RoundedRectangle(cornerRadius: Theme.rBtn, style: .continuous).fill(Theme.control))
                     }
                     .buttonStyle(.plain)
                 } else {
                     Text(L.t("side.drop_hint"))
-                        .font(.system(size: 11))
+                        .font(.ui(11))
                         .foregroundColor(Theme.textMuted)
                         .multilineTextAlignment(.center)
                         .padding(9)
@@ -296,10 +300,10 @@ struct SidebarView: View {
                         state.presentOpenPanel()
                     } label: {
                         Text(L.t("btn.open_files"))
-                            .font(.system(size: 12.5, weight: .semibold))
+                            .font(.ui(12.5, .semibold))
                             .foregroundColor(Theme.onAccent)
                             .frame(maxWidth: .infinity)
-                            .frame(height: 34)
+                            .frame(minHeight: 34)
                             .background(RoundedRectangle(cornerRadius: Theme.rBtn, style: .continuous).fill(Theme.accent))
                     }
                     .buttonStyle(.plain)
@@ -325,14 +329,14 @@ struct FileRowView: View {
         Button(action: onSelect) {
             HStack(spacing: 9) {
                 Text(overrideBadge ?? String(file.fileExtension.prefix(4)))
-                    .font(.system(size: 9.5, weight: .bold))
+                    .font(.ui(9.5, .bold))
                     .foregroundColor(colors.fg)
-                    .frame(width: 28, height: 28)
+                    .frame(width: Look.t(28), height: Look.t(28))
                     .background(RoundedRectangle(cornerRadius: Theme.rIco, style: .continuous).fill(colors.bg))
 
                 VStack(alignment: .leading, spacing: 1) {
                     Text(file.fileName)
-                        .font(.system(size: 12.5, weight: .medium))
+                        .font(.ui(12.5, .medium))
                         .foregroundColor(Theme.textStrong)
                         .lineLimit(1)
                         .truncationMode(.tail)
@@ -340,7 +344,7 @@ struct FileRowView: View {
                         .help(file.fileName)
 
                     Text(file.sidebarSubtitle)
-                        .font(.system(size: 11))
+                        .font(.ui(11))
                         .foregroundColor(Theme.textMuted)
                         .lineLimit(1)
                         .truncationMode(.tail)
@@ -350,7 +354,7 @@ struct FileRowView: View {
 
                 if let badge = file.sidebarBadge {
                     Text(badge)
-                        .font(.system(size: 10, weight: .semibold))
+                        .font(.ui(10, .semibold))
                         .foregroundColor(file.sidebarBadgeIsWarning ? Theme.pastelSubText : Theme.pastelMkvText)
                         .padding(.horizontal, 7)
                         .padding(.vertical, 2)

@@ -47,31 +47,31 @@ private struct AboutView: View {
             VStack(spacing: 4) {
                 Theme.brandedTitle("mINFO", size: 17, weight: .bold)
                 Text(versionString)
-                    .font(.system(size: 12))
+                    .font(.ui(12))
                     .foregroundColor(Theme.textMuted)
             }
 
             Text(L.t("about.desc"))
-                .font(.system(size: 12))
+                .font(.ui(12))
                 .foregroundColor(Theme.text)
                 .multilineTextAlignment(.center)
                 .padding(.top, 4)
 
             Text("Starbudweiser & Gemini (Google)")
-                .font(.system(size: 12, weight: .bold))
+                .font(.ui(12, .bold))
                 .foregroundColor(Theme.textStrong)
 
             Text(L.t("about.license"))
-                .font(.system(size: 12))
+                .font(.ui(12))
                 .foregroundColor(Theme.text)
 
             Text(L.t("about.warranty"))
-                .font(.system(size: 12))
+                .font(.ui(12))
                 .foregroundColor(Theme.textMuted)
                 .multilineTextAlignment(.center)
 
             Text(L.t("about.origin"))
-                .font(.system(size: 12))
+                .font(.ui(12))
                 .foregroundColor(Theme.textMuted)
                 .multilineTextAlignment(.center)
 
@@ -81,7 +81,7 @@ private struct AboutView: View {
                 }
             } label: {
                 Text(L.t("about.support"))
-                    .font(.system(size: 12))
+                    .font(.ui(12))
                     .underline()
                     .foregroundColor(Theme.text)
             }
