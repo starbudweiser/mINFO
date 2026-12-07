@@ -13,6 +13,8 @@ rm -f "$ZIP"
 NOTARIZE="/Volumes/OWC 6To/TAF/DEV/_TOOLS/notarize_app.sh"
 if [ -x "$NOTARIZE" ]; then
   "$NOTARIZE" "mINFO.app"
+  # L'archive publiée contient la copie agrafée, pas la compilation locale.
+  rm -rf "mINFO.app" && ditto "$(dirname "$NOTARIZE")/notarized/mINFO.app" "mINFO.app"
 fi
 
 ditto -c -k --sequesterRsrc --keepParent "mINFO.app" "$ZIP"
