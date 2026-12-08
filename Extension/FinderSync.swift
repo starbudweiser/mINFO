@@ -14,12 +14,10 @@ class FinderSync: FIFinderSync {
 
     override init() {
         super.init()
-        var roots: Set<URL> = [URL(fileURLWithPath: "/")]
-        let volumesURL = URL(fileURLWithPath: "/Volumes")
-        if let vols = try? FileManager.default.contentsOfDirectory(at: volumesURL, includingPropertiesForKeys: nil) {
-            for v in vols { roots.insert(v) }
-        }
-        FIFinderSyncController.default().directoryURLs = roots
+        // Seule la racine « / » est surveillée : la surveillance couvre tous ses sous-dossiers, disques montés compris.
+        // Ne jamais y ajouter les disques de /Volumes un par un : Finder remplacerait leur icône dans la barre latérale
+        // par celle de mINFO.
+        FIFinderSyncController.default().directoryURLs = [URL(fileURLWithPath: "/")]
     }
 
     override func menu(for menuKind: FIMenuKind) -> NSMenu? {
